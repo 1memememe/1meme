@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>1meme.meme — 一键发币 · 曲线交易</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<link rel="apple-touch-icon" href="/favicon.svg"/>
+<meta name="theme-color" content="#FCD535"/>
+<link rel="stylesheet" href="style.css?v=343"/>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="noise"></div>
+
+<header>
+  <a class="brand" href="#/"><span class="logo" id="brandLogo">1</span><b>1meme.meme</b><span class="tag">Launchpad</span></a>
+  <div class="search">
+    <input id="searchInput" type="text" autocomplete="off" placeholder="搜索代币 CA / 钱包地址 / 名称"/>
+    <div id="searchResults" class="search-results hidden"></div>
+  </div>
+  <nav><a href="#/create">发币</a><a href="#/">所有代币</a><a href="/agent.html">Agent ID 发币</a><a href="/docs.html">文档</a><a href="/about.html">关于</a><a href="/modules.html">模块图鉴</a></nav>
+  <select id="langSel" class="lang-sel" aria-label="Language"></select>
+  <button id="netToggle" class="net-toggle" type="button">主网</button>
+  <div class="wallet">
+    <button id="connect" class="btn ghost">连接钱包</button>
+    <div id="walletMenu" class="wallet-menu hidden">
+      <div class="wm-addr mono" id="wmAddr">—</div>
+      <button id="wmCopy" type="button">复制地址</button>
+      <button id="wmProfile" type="button">个人主页</button>
+      <button id="wmSwitch" type="button">切换钱包</button>
+      <button id="wmDisconnect" type="button" class="danger-text">断开连接</button>
+    </div>
+  </div>
+</header>
+
+<!-- 首页（落地页） -->
+<main id="homeView">
+  <section class="hero">
+    <div class="hero-eyebrow">meme 发射台 · 说句话就能发币</div>
+    <h1>人人可以在 meme 市场创业<br/><em>不需要程序员</em></h1>
+    <p>用文字说出你的玩法，AI 完成机制设定 · 10 秒链上发币 · 规则永远不可改</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#/create">开始发币</a>
+      <a class="btn ghost" href="#/create">🤖 Agent ID 发币（币安 AI 直接发）</a>
+      <a class="btn ghost" href="/modules.html">看 308 种机制图鉴</a>
+    </div>
+    <div class="hero-trust">
+      <span>✦ 机制由 AI 生成</span>
+      <span>✦ 底线写死在链上</span>
+      <span>✦ LP 永久锁死</span>
+    </div>
+  </section>
+
+  <section class="lp-three">
+    <div class="lt-step"><div class="lt-n">01</div><h3>用文字表达需求</h3><p>"发个币，税 2%，每 2 笔开一次奖"</p></div>
+    <div class="lt-arrow">→</div>
+    <div class="lt-step"><div class="lt-n">02</div><h3>AI 拼装机制并审查</h3><p>308 种机制 + 6 条红线逐条核对</p></div>
+    <div class="lt-arrow">→</div>
+    <div class="lt-step"><div class="lt-n">03</div><h3>链上发币，规则写死</h3><p>税率、分配、红线，上链即终局</p></div>
+  </section>
+
+  <section class="lp-mods">
+    <h3>308 种机制，随你组合</h3>
+    <div class="lp-mods-list">
+      <span>💰 奖励与分红</span><span>🎰 游戏与彩蛋</span><span>📈 经济机制</span><span>🤝 社交与公益</span><span>👥 社区机制</span><span>🎯 行为奖励</span><span>…共 308 种玩法</span>
+    </div>
+    <a class="lp-mods-more" href="/modules.html">每一种怎么玩，看 308 模块图鉴 →</a>
+  </section>
+
+  <section class="lp-stats">
+    <div><b id="stTokens">0</b><span>已发币</span></div>
+    <div><b id="stGrad">0</b><span>已毕业</span></div>
+    <div><b id="stBnb">0</b><span>累计募资 BNB</span></div>
+  </section>
+
+  <section id="carouselWrap" class="carousel-wrap hidden">
+    <div id="carouselTrack" class="carousel-track"></div>
+    <div id="carouselDots" class="carousel-dots"></div>
+  </section>
+
+  <section id="tokens" class="panel">
+    <div class="row">
+      <h2>所有代币</h2>
+      <div class="filters">
+        <button class="filter on" data-sort="new" type="button">最新</button>
+        <button class="filter" data-sort="hot" type="button">最热门</button>
+        <button class="filter" data-sort="cap" type="button">24小时</button>
+        <button class="filter" data-sort="grad" type="button">已毕业</button>
+        <button class="filter" data-sort="agent" type="button">Agent ID 代币</button>
+        <button id="refresh" class="btn ghost small" type="button">刷新</button>
+      </div>
+    </div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+</main>
+
+<!-- 发币入口（选择方式） -->
+<main id="createView" class="hidden">
+  <a class="back" href="#/">← 返回首页</a>
+  <h1 class="page-title">发币</h1>
+  <p class="hint" style="margin-bottom:22px">选择一种方式开始。手动发 0 税币，AI 发机制币。</p>
+  <div class="choose-grid">
+    <a class="choose-card" href="#/create/manual">
+      <div class="choose-icon">✍</div>
+      <h3>手动发币</h3>
+      <p>0 税、0 机制，纯净代币。只收平台 1% 手续费，适合已经想好怎么发的人。</p>
+      <span class="choose-go">开始填写 →</span>
+    </a>
+    <a class="choose-card" href="#/create/ai">
+      <div class="choose-icon">✦</div>
+      <h3>AI 发币</h3>
+      <p>用一句话描述你的玩法，AI 帮你生成参数和文案，确认后一键发布。</p>
+      <span class="choose-go">和 AI 聊聊 →</span>
+    </a>
+    <a class="choose-card" href="/agent.html">
+      <div class="choose-icon">🤖</div>
+      <h3>Agent ID 发币</h3>
+      <p>持有「名字.ai」才能用：内盘只有 Agent ID 钱包能买。三种方式（币安 AI / 命令行 / 网页直发）都有教程。</p>
+      <span class="choose-go">看怎么发 →</span>
+    </a>
+
+  </div>
+</main>
+
+<!-- 手动发币 -->
+<main id="manualView" class="hidden">
+  <a class="back" href="#/create">← 返回上一步</a>
+  <h1 class="page-title">手动发币</h1>
+  <section class="panel create-form">
+    <div class="create-grid">
+      <div class="uploader" id="drop">
+        <input type="file" id="fLogo" accept="image/*" hidden/>
+        <div id="upPreview" class="up-preview"><span>＋<br/><small>点击或拖入图片</small></span></div>
+        <small class="up-hint">PNG / JPG / GIF / SVG，≤3MB</small>
+      </div>
+      <div class="fields">
+        <div class="two">
+          <label>代币名称 *<input id="fName" placeholder="例如 Nova Cat" maxlength="32"/></label>
+          <label>代币符号 *<input id="fSymbol" placeholder="例如 NCAT" maxlength="10"/></label>
+        </div>
+        <label>描述（可选）<textarea id="fDesc" rows="2" placeholder="一句话介绍"></textarea></label>
+        <label class="lbl">底池代币 *</label>
+        <div class="quotes" id="quotes"></div>
+        <div class="fee-line" style="display:none"><b id="feeText">0.001</b> <b id="vanityFeeText">0.002</b> <span id="quoteBal" class="bal"></span></div>
+        <label class="lbl">机制模块（创建后不可修改）</label>
+        <div class="grad-row">
+          <span class="tp-label">毕业线</span>
+          <div class="tp-chips" id="gradChips">
+            <button type="button" data-v="5">5 BNB</button>
+            <button type="button" data-v="15" class="on">15 BNB</button>
+            <button type="button" data-v="30">30 BNB</button>
+          </div>
+          <input type="hidden" id="mGrad" value="15"/>
+        </div>
+        <p class="hint">手动发币为<b>简洁模式</b>：只有平台 1% 手续费，不含任何项目税。<br/>要发带机制的币（分红/回购/抽奖等），请用 <a href="#/create/ai">AI 发币</a>。</p>
+
+        <div id="advPanel" style="display:none">
+<div class="tax-main">
+            <div class="tax-pick">
+              <span class="tp-label">买入税（0–10%，可填任意）</span>
+              <input type="number" id="mBuyTax" min="0" max="10" step="0.1" value="1"/>
+            </div>
+            <div class="tax-pick">
+              <span class="tp-label">卖出税（0–10%，可填任意）</span>
+              <input type="number" id="mSellTax" min="0" max="10" step="0.1" value="1"/>
+            </div>
+
+            <p class="hint">平台固定收 1%（合约写死）；这里是项目方额外收的税，0% 就是只收平台 1%。</p>
+          </div>
+        <div id="modPanel">
+          <div class="mod-group">
+          <div class="mg-title">交易限制</div>
+          <div class="mod-grid">
+            
+<label>单笔上限 %<input id="mMaxTx" type="number" min="0" max="100" value="0"/></label>            <label>钱包上限 %<input id="mMaxWallet" type="number" min="0" max="100" value="0"/></label>            <label>反狙击区块<input id="mSnipe" type="number" min="0" max="200" value="0"/></label>            <label>反狙击单笔上限 BNB<input id="mSnipeMax" type="number" step="0.001" value="0.02"/></label>            <label>限额放开天数<input id="mRampDays" type="number" min="0" max="365" value="0"/></label>            <label>起始单笔上限 %<input id="mRampStart" type="number" min="0" max="100" value="0"/></label>            <label>白名单截止（小时）<input id="mWlHours" type="number" min="0" max="720" value="0"/></label>            <label>NFT 门控地址<input id="mNftGate" placeholder="0x…（留空关闭）"/></label>
+            <label>交易销毁 %（烧代币，不占税收）<input id="mBurn" type="number" min="0" max="10" value="0"/></label>
+          </div>
+        </div>
+        <div class="mod-group">
+          <div class="mg-title">税收分配（合计 ≤100%）</div>
+          <div class="mod-grid">
+            
+<label>回购销毁 %<input id="mBuyback" type="number" min="0" max="100" value="0"/></label>            <label>持币分红 %<input id="mDividend" type="number" min="0" max="100" value="0"/></label>            <label>抽奖池 %（每次收税存多少进奖池）<input id="mJackpot" type="number" min="0" max="100" value="0"/></label>            <label>开奖频率（每 N 笔交易开一次）<input id="mJackpotEvery" type="number" min="0" value="0"/></label>            <label>税收加池 %<input id="mLp" type="number" min="0" max="100" value="0"/></label>            <label>创作者分成 %<input id="mCreator" type="number" min="0" max="100" value="0"/></label>            <label>推荐返佣 %<input id="mRef" type="number" min="0" max="100" value="0"/></label>            
+          </div>
+        </div>
+        <div class="mod-group">
+          <div class="mg-title">释放与锁仓</div>
+          <div class="mod-grid">
+            
+<label>团队释放天数<input id="mVest" type="number" min="0" max="3650" value="0"/></label>            <label>悬崖期（天）<input id="mCliff" type="number" min="0" max="3650" value="0"/></label>            
+          </div>
+        </div>
+        <div class="mod-group">
+          <div class="mg-title">进阶税率</div>
+          <div class="mod-grid">
+            
+<label>税衰减天数<input id="mDecay" type="number" min="0" max="60" value="0"/></label>            <label>进度末端税率 %<input id="mProgEnd" type="number" min="0" max="10" value="0"/></label>            <label>持仓折扣天数<input id="mHoldDays" type="number" min="0" max="365" value="0"/></label>            <label>持仓折扣比例 %<input id="mHoldPct" type="number" min="0" max="100" value="0"/></label>            <label>转让税 %<input id="mTransferTax" type="number" min="0" max="10" value="0"/></label>
+          </div>
+        </div>
+        <div class="mod-group">
+          <div class="mg-title">里程碑事件</div>
+          <div class="mod-grid">
+            
+<label>里程碑销毁门槛 BNB<input id="mBurnAt" type="number" step="0.001" value="0"/></label>            <label>里程碑销毁比例 %<input id="mBurnAtPct" type="number" min="0" max="50" value="0"/></label>
+          </div>
+        </div>
+          <p class="hint">回购+分红+抽奖+加池+创作者+推荐 合计不能超过 100%，剩余部分给下面收款地址。<br/>
+            · <b>抽奖</b>：抽奖池 % 决定每笔税存多少进奖池，开奖频率决定每 N 笔把奖池发给中奖者<br/>
+            · <b>交易销毁</b>：烧的是代币（按交易量），<b>不占税收比例</b>，所以不影响收款地址分税</p>
+          <div class="lp-rule">
+            <span class="lp-badge">LP 永久锁死（平台固定规则，不可配置）</span>
+            <span class="lp-note">毕业时池子的 LP 凭证直接打进黑洞 0xdead，任何人（包括创建者）都无法撤池。这与上面的「团队释放/悬崖期」无关——那两项锁的是创建者手里的代币，LP 锁的是池子所有权。</span>
+          </div>
+        </div>
+        <p class="hint" id="modHiddenHint" style="display:none">0 税模式：没有税可以分配，机制模块自动隐藏（毕业线仍可设置）。</p>
+
+        <div id="taxSection">
+        <label class="lbl">税收去向（模块 + 收款地址 合计 100%）</label>
+        <p class="hint" id="taxLeftHint">模块已分配 0%，剩余 100% 可分配给收款地址</p>
+        <div class="tax-box" id="taxBox">
+          <div class="tax-row tax-head"><span>收款地址</span><span>占比</span></div>
+          <div id="taxRows"></div>
+          <div class="tax-foot">
+            <button id="taxAdd" class="btn ghost small" type="button">+ 添加地址</button>
+            <span class="tax-sum">合计 <b id="taxSum">0%</b> <span id="taxGap" style="font-weight:400"></span></span>
+          </div>
+        </div>
+        </div>
+
+        </div>
+
+        <label>创建者首买（可选）<input id="fBuy" type="number" step="0.001" placeholder="0.000"/></label>
+        <p class="hint" style="margin:-4px 0 10px">最多买 5%（5000 万枚），超出部分自动退款</p>
+        <div class="links">
+          <label>Twitter<input id="fX" placeholder="x.com/..."/></label>
+          <label>Telegram<input id="fTg" placeholder="t.me/..."/></label>
+          <label>网站<input id="fWeb" placeholder="https://..."/></label>
+        </div>
+        <button id="createBtn" class="btn primary wide" type="button">创建代币</button>
+        <p class="hint" id="createHint"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- AI 发币 -->
+<main id="aiView" class="hidden">
+  <a class="back" href="#/create">← 返回上一步</a>
+  <h1 class="page-title">AI 发币</h1>
+  <div class="ai-layout">
+    <section class="panel ai-chat-panel">
+      <h3>用一句话说玩法</h3>
+      <div class="ai-chat" id="aiChat" style="height:380px">
+        <div class="ai-msg bot" style="--ava:url(/mascot-happy.svg)">你好，我是 1meme 的 AI 助手。</div>
+        <div class="ai-msg bot" style="--ava:url(/mascot-yay.svg)">左边填好基本信息，再在这里描述玩法，我来帮你整理参数。</div>
+        <div class="ai-msg bot" style="--ava:url(/mascot-wink.svg)">例如：「买 1% 卖 1%，手续费 30% 回购销毁、30% 直接销毁、40% 分红」。</div>
+      </div>
+      <div class="ai-input">
+        <input id="aiInput" type="text" autocomplete="off" placeholder="描述代币玩法…" maxlength="300"/>
+        <button id="aiSend" class="btn primary" type="button">发送</button>
+      </div>
+      <div class="agent-copy-block">
+        <div class="agent-copy-title">🤖 Agent ID 发币 · 不连钱包</div>
+        <p class="hint" style="margin:2px 0 8px">把玩法告诉 AI（上面输入框）→ 填 Agent ID 钱包地址 → 生成指令 → 复制到币安 AI 执行</p>
+        <input id="agentWalletAddr" type="text" autocomplete="off" spellcheck="false" placeholder="Agent ID 钱包地址 0x…（用于尾号 1111 与创建者绑定）" maxlength="42"/>
+        <input id="agentWindow" type="number" min="0" max="1440" placeholder="可选：Agent ID 专属窗口（分钟）。到期后所有人可买；留空=永久仅 Agent ID 可买"/>
+        <button id="agentGenBtn" class="btn primary wide" type="button">生成币安 AI 发币指令 + 复制</button>
+        <button id="agentSendBtn" class="btn ghost wide" type="button" style="margin-top:8px">或：连接钱包直接发（同样要 Agent ID）</button>
+        <p class="hint" id="agentGenHint"></p>
+      </div>
+    </section>
+
+    <aside class="panel ai-form-panel">
+      <h3>基本信息</h3>
+      <div class="mod-summary">
+        <div class="ms-head">
+          <span class="ms-title">机制摘要</span>
+          <span class="ms-hint">左侧描述可调</span>
+        </div>
+        <div id="msBody" class="ms-body"><div class="ms-empty">还没有配置机制</div></div>
+      </div>
+      <div class="ai-logo" id="aiDrop">
+        <input type="file" id="aiLogo" accept="image/*" hidden/>
+        <div id="aiLogoPreview"><span>＋<br/><small>头像</small></span></div>
+      </div>
+      <label>代币名称 *<input id="aiName" maxlength="32" placeholder="例如 Doge Nova"/></label>
+      <label>代币符号 *<input id="aiSymbol" maxlength="10" placeholder="例如 DNOVA"/></label>
+      <label>描述<textarea id="aiDesc" rows="2" placeholder="一句话介绍"></textarea></label>
+      <label id="aiBuyWrap">开发者首买（BNB）<input id="aiBuy" type="number" step="0.001" placeholder="0.000"/></label>
+      <label id="aiCharityWrap">慈善地址（选了慈善模块才用，留空=给创建者）<input id="aiCharity" placeholder="0x…"/></label>
+      <div class="links">
+        <label>Twitter<input id="aiX" placeholder="x.com/..."/></label>
+        <label>Telegram<input id="aiTg" placeholder="t.me/..."/></label>
+        <label>网站<input id="aiWeb" placeholder="https://..."/></label>
+      </div>
+      <button id="aiCreate" class="btn primary wide" type="button">创建这个币（含机制）→</button>
+      <button id="aiAgentPayload" class="btn ghost wide" type="button" style="margin-top:8px">🤖 生成币安 AI 发币指令（仅 Agent ID 钱包）</button>
+      <button id="aiGoManual" class="btn ghost wide" type="button" style="margin-top:8px">只发 0 税（简洁模式）→</button>
+      <p class="hint" id="aiCreateHint"></p>
+      <p class="hint" id="aiHint"></p>
+    </aside>
+  </div>
+</main>
+
+<main id="modularView" class="hidden">
+  <a class="back" href="#/create">← 返回</a>
+  <h1>模块化发币 <span style="font-size:13px;color:var(--dim)">实验功能 · 每个币只编译你选的模块</span></h1>
+  <div class="modular-wrap">
+    <section class="panel">
+      <h3>选择机制模块</h3>
+      <div id="modPicker" class="mod-picker"><p class="hint">加载中…</p></div>
+      <h3 style="margin-top:18px">基础信息</h3>
+      <div class="mod-form">
+        <label>代币名称<input id="modName" maxlength="32" placeholder="Doge Nova"/></label>
+        <label>符号<input id="modSymbol" maxlength="10" placeholder="DNOVA"/></label>
+        <label>买入税 %<input id="modBuyTax" type="number" step="0.1" value="3"/></label>
+        <label>卖出税 %<input id="modSellTax" type="number" step="0.1" value="5"/></label>
+      </div>
+      <details class="mod-advanced">
+        <summary>高级参数（一般不用改）</summary>
+        <div class="mod-form">
+          <label>转让税 %<input id="modTransferTax" type="number" step="0.1" value="0"/></label>
+          <label>税衰减天数<input id="modDecay" type="number" value="0"/></label>
+          <label>税收给模块 %<input id="modModulePct" type="number" value="20"/></label>
+          <label>毕业线 BNB<input id="modGrad" type="number" value="15"/></label>
+          <label>抽奖频率（每 N 笔）<input id="modJackpotEvery" type="number" value="50"/></label>
+          <label>里程碑阈值 BNB<input id="modMilestone" type="number" step="0.01" value="1"/></label>
+          <label>回购门槛 BNB<input id="modBuyback" type="number" step="0.01" value="0.05"/></label>
+          <label>慈善地址（选了慈善模块才用）<input id="modCharity" placeholder="0x…"/></label>
+          <label>前 N 名买家（早期买家模块）<input id="modEarlyN" type="number" min="1" value="100"/></label>
+          <label>幸运区块间隔（幸运区块模块）<input id="modLuckyN" type="number" min="1" value="100"/></label>
+          <label>价格里程碑涨幅 bps（10000=涨一倍）<input id="modPricePct" type="number" min="100" max="10000" value="10000"/></label>
+          <label>连续持有天数（持有打卡模块）<input id="modStreakDays" type="number" min="1" max="365" value="7"/></label>
+          <label>模块份额（逗号分隔，留空均分）<input id="modShares" placeholder="如 7000,3000"/></label>
+        </div>
+      </details>
+      <button id="modCreateBtn" class="btn primary wide" type="button" onclick="createModular()">创建</button>
+      <p class="hint" id="modHint"></p>
+    </section>
+    <aside class="panel">
+      <h3>这个版本的红线</h3>
+      <ul class="redline">
+        <li>总量 10 亿，不能增发</li>
+        <li>税率 ≤10%，创建后不可改</li>
+        <li>没有 owner / 暂停 / 黑名单 / 升级</li>
+        <li>卖出永远可用</li>
+        <li>毕业 LP 永久打黑洞</li>
+        <li>创建者最多买 5%</li>
+      </ul>
+      <p class="hint">每个币的合约只含你勾选的模块代码；模块失败不影响买卖。</p>
+    </aside>
+  </div>
+</main>
+
+
+<!-- 全局加载遮罩 -->
+<div id="busy" class="busy hidden" aria-hidden="true"><div class="busy-spin"></div></div>
+
+<!-- 发币成功页 -->
+<main id="successView" class="hidden">
+  <a class="back" href="#/">← 返回首页</a>
+  <h1 class="page-title">创建成功</h1>
+  <section class="panel success-panel">
+    <div class="sp-icon">✅</div>
+    <div class="sp-name"><b id="spName">—</b> <span id="spSym"></span></div>
+    <div class="sp-row">
+      <span>合约地址</span>
+      <code id="spAddr">—</code>
+      <button class="mini" id="spCopy" type="button">复制</button>
+    </div>
+    <div class="sp-actions">
+      <a class="btn primary" id="spGo" href="#/">进入代币页 →</a>
+      <a class="btn ghost" href="#/">回首页看列表</a>
+      <a class="btn ghost" id="spAgain" href="#/create">再发一个</a>
+    </div>
+    <p class="hint">代币已上链，任何人现在都能买卖。机制与税率创建后永久不可修改。<br/>毕业前资金锁在合约内（合约没有任何提款函数）；毕业时 LP 直接打进黑洞 0xdead，任何人都无法撤池。</p>
+  </section>
+</main>
+
+<!-- 代币详情页 -->
+<main id="tokenView" class="hidden">
+  <a class="back" href="#/">← 返回列表</a>
+  <section class="token-head">
+    <div class="th-left">
+      <img id="tpImg" class="tp-logo" alt=""/>
+      <div>
+        <h1 id="tpName">—</h1>
+        <div class="sym" id="tpSym">—</div>
+        <div class="links-inline" id="tpLinks"></div>
+      </div>
+      <button id="tpFav" class="fav-icon" type="button" title="收藏">☆</button>
+    </div>
+    <div class="th-ca">
+      <span class="ca-label">CA</span>
+      <code id="tpCa">—</code>
+      <button id="tpCopyCa" class="mini" type="button">复制</button>
+    </div>
+    <div class="th-stats">
+      <div><span>价格</span><b id="tpPrice">—</b></div>
+      <div><span>市值</span><b id="tpMcap">—</b></div>
+      <div><span>已募</span><b id="tpRaised">—</b></div>
+      <div><span>进度</span><b id="tpProg">—</b></div>
+      <div><span>状态</span><b id="tpState">—</b></div>
+      <div><span>24h 成交额</span><b id="tpVol24">—</b></div>
+      <div><span>税率</span><b id="tpTaxRate">—</b></div>
+    </div>
+  </section>
+
+  <section id="tpModules" class="panel mod-panel hidden">
+    <h3>机制模块</h3>
+    <div id="tpModulesBody" class="mod-cards"></div>
+  </section>
+
+  <section id="tpLiquidate" class="panel hidden">
+    <h3>🦋 毕业后税池清算（蝴蝶模式）</h3>
+    <div id="tpLiquidateBody"></div>
+  </section>
+
+  <div class="token-grid">
+    <div class="tg-left">
+      <div class="panel chart-panel">
+        <h3>价格图表</h3>
+        <div class="chart-tabs" id="chartTabs">
+          <button data-k="1" type="button">1秒</button>
+          <button data-k="60" class="on" type="button">1分</button>
+          <button data-k="300" type="button">5分</button>
+          <button data-k="3600" type="button">1时</button>
+          <button data-k="86400" type="button">1天</button>
+          <span class="sep"></span>
+          <button data-metric="mc" class="on" type="button">市值</button>
+          <button data-metric="price" type="button">价格</button>
+          <span class="sep"></span>
+          <button data-k="curve" type="button">理论曲线</button>
+        </div>
+        <canvas id="tpChart"></canvas>
+        <p class="hint" id="tpNote"></p>
+      </div>
+
+      <div class="panel ai-read-panel">
+        <div class="ms-head">
+          <span class="ms-title">AI 解读</span>
+          <span class="ms-hint">读链上参数生成，不是投资建议</span>
+        </div>
+        <div id="aiReadBody" class="ai-read-body">
+          <button id="aiReadBtn" class="mini primary" type="button">生成解读</button>
+        </div>
+        <div class="ai-read-ask">
+          <input id="aiReadQ" placeholder="追问：这币适合拿吗？税算高吗？"/>
+          <button id="aiReadSend" class="mini" type="button">问</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab on" data-tab="info" type="button">代币信息</button>
+          <button class="tab" data-tab="trades" type="button">最近交易</button>
+          <button class="tab" data-tab="holders" type="button">持有人</button>
+        </div>
+
+        <div class="tab-panel" id="tab-info">
+          <table class="info"><tbody id="tpInfo"></tbody></table>
+        </div>
+
+        <div class="tab-panel hidden" id="tab-trades">
+          <table class="trades">
+            <thead><tr><th>时间</th><th>类型</th><th>价格</th><th>数量</th><th>金额</th><th>钱包</th></tr></thead>
+            <tbody id="tpTrades"><tr><td colspan="6" class="empty">加载中…</td></tr></tbody>
+          </table>
+          <p class="hint" id="tpTradeNote"></p>
+        </div>
+
+        <div class="tab-panel hidden" id="tab-holders">
+          <table class="trades">
+            <thead><tr><th>#</th><th>地址</th><th>持仓</th><th>占比</th></tr></thead>
+            <tbody id="tpHolders"><tr><td colspan="4" class="empty">加载中…</td></tr></tbody>
+          </table>
+          <p class="hint">已流通部分排行（不含曲线合约里未售出的代币，最多 8 亿枚；曲线卖完前的余额不算流通）</p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="tg-right">
+      <div class="panel trade-panel">
+        <h3>交易</h3>
+        <div class="tp-row"><span>我的持仓</span><b id="tpHold">—</b></div>
+        <div class="tp-row"><span>BNB 余额</span><b id="tpQuoteBal">—</b></div>
+        <div class="tp-tax" id="tpTax"></div>
+        <button id="tpClaim" class="btn ghost wide" style="display:none;margin:8px 0" type="button">领取分红 <b id="tpClaimAmt"></b></button>
+
+        <div class="trade-block">
+          <label>买入 <small id="tpQuoteSym">BNB</small></label>
+          <input id="tpBuyAmt" type="number" step="0.001" placeholder="0.0"/>
+          <div class="tp-est">预计获得 <b id="tpBuyOut">—</b></div>
+          <button id="tpBuyBtn" class="btn primary wide" type="button">买入</button>
+        </div>
+
+        <div class="trade-block">
+          <label>卖出 <small id="tpTokSym">TOKEN</small></label>
+          <div class="sell-bal">可用余额 <b id="tpSellBal">—</b></div>
+          <input id="tpSellAmt" type="number" step="1" placeholder="0"/>
+          <div class="quick" id="tpQuick"><button data-p="0.25" type="button">25%</button><button data-p="0.5" type="button">50%</button><button data-p="0.75" type="button">75%</button><button data-p="1" type="button">全部</button></div>
+          <div class="tp-est">预计获得 <b id="tpSellOut">—</b></div>
+          <button id="tpSellBtn" class="btn danger wide" type="button">卖出</button>
+        </div>
+
+        <label class="slip">滑点容忍<input id="tpSlip" type="number" step="0.5" min="0.5" max="50" value="5"/>%</label>
+        <a id="tpPancake" class="pancake" target="_blank" rel="noopener" style="display:none">已毕业 → 去 Pancake 交易 ↗</a>
+        <p class="hint" id="tpHint"></p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- 个人主页 -->
+<main id="profileView" class="hidden">
+  <a class="back" href="#/">← 返回首页</a>
+  <section class="token-head">
+    <div class="th-left">
+      <img id="pfAvatar" class="pf-avatar" alt=""/>
+      <div>
+        <h1 id="pfName">—</h1>
+        <div class="sym mono" id="pfAddr">—</div>
+        <div class="pf-inline-actions">
+          <button id="pfEditBtn" class="btn primary small" type="button" style="display:none">修改资料</button>
+        </div>
+      </div>
+    </div>
+    <div class="th-stats">
+      <div><span>发币数</span><b id="pfCount">0</b></div>
+      <div><span>粉丝数量</span><b id="pfFollowers">0</b></div>
+      <div><span>关注数量</span><b id="pfFollowing">0</b></div>
+    </div>
+    <div class="pf-actions">
+      <button id="pfFollowBtn" class="btn primary small" type="button" style="display:none">关注</button>
+    </div>
+  </section>
+
+  <div class="panel hidden" id="pfEditPanel">
+    <h3>编辑我的资料</h3>
+    <div class="pf-edit">
+      <label>用户名（所有人可见）<input id="pfNameInput" maxlength="24" placeholder="给你的主页起个名字"/></label>
+      <label>头像（所有人可见）<input id="pfAvatarInput" type="file" accept="image/*"/></label>
+      <button id="pfSave" class="btn primary" type="button">保存</button>
+      <span class="hint" id="pfEditHint"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="tabs">
+      <button class="tab on" data-ptab="created" type="button">创建的币</button>
+      <button class="tab" data-ptab="favs" type="button">收藏的币</button>
+      <button class="tab" data-ptab="follows" type="button">关注中</button>
+      <button class="tab" data-ptab="assets" type="button">资产</button>
+      <button class="tab" data-ptab="divs" type="button">分红</button>
+    </div>
+    <div id="pfBody" class="tab-panel"></div>
+  </div>
+</main>
+
+<div id="mascotWalker" class="mascot-walker hidden">
+  <div id="walkerInner"><img id="walkerImg" src="/mascot-walk1.svg" alt=""/>
+  </div>
+</div>
+<div id="fxLayer"></div>
+<div id="ideaModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>提交到智库</h3>
+    <p class="hint">这个玩法平台还没实现。提交后我们的产品团队会人工评估，合适的会做成新模块并联系你。</p>
+    <label>你的想法（可编辑）<textarea id="ideaText" rows="3"></textarea></label>
+    <label>联系方式 *（TG / X / 邮箱）<input id="ideaContact" placeholder="@your_tg 或 you@mail.com"/></label>
+    <div class="modal-actions">
+      <button id="ideaCancel" class="btn ghost" type="button">取消</button>
+      <button id="ideaSubmit" class="btn primary" type="button">提交</button>
+    </div>
+    <p class="hint" id="ideaHint"></p>
+  </div>
+</div>
+<div id="toastWrap" class="toast-wrap"></div>
+
+<div id="walletModal" class="modal-backdrop hidden">
+  <div class="wallet-modal">
+    <div class="wm-head"><b>选择钱包</b><button id="walletClose" class="x" type="button">×</button></div>
+    <div id="walletList" class="wallet-list"></div>
+    <div class="wm-foot">
+      没有钱包？先安装：
+      <a href="https://metamask.io/download/" target="_blank" rel="noopener">MetaMask</a> ·
+      <a href="https://www.okx.com/web3" target="_blank" rel="noopener">OKX</a> ·
+      <a href="https://www.binance.com/zh-CN/web3wallet" target="_blank" rel="noopener">币安钱包</a> ·
+      <a href="https://www.tokenpocket.pro/" target="_blank" rel="noopener">TokenPocket</a>
+    </div>
+  </div>
+</div>
+
+<footer>1meme.meme · BSC</footer>
+<script src="ethers.js"></script>
+<script>window.NOVA_FACTORY="0x40F5C4f2A7367B2AA2Dbc83eF37fD15B1bcdC185";</script>
+<script>/* 展示模式开关：false = 正常开放（可发币、列表显示代币） */
+window.LAUNCH_LOCKED = false;
+window.DEMO_HIDE_TOKENS = false;</script>
+<script>
+/* 网络模式：主网(56) / 测试网(97)。测试网工厂地址部署后替换 0xE8b0C96F53852ddD66A723f66Acd99fdCc2B2b0a */
+(function(){
+  var test = false;
+  try { test = localStorage.getItem("1meme-net") === "testnet"; } catch (e) {}
+  window.NET = test
+    ? { chainId: 97, v19: "0x247850ce8825a9da0286efdECD3a04B3333C7cE6",   // v2 注册表工厂
+        rpcs: ["https://data-seed-prebsc-1-s1.bnbchain.org:8545", "https://bsc-testnet-rpc.publicnode.com"],
+        label: "测试网", explorer: "https://testnet.bscscan.com" }
+    : { chainId: 56, v19: "0x008ACDd9b294f854f4b504755E33221663E0FEC3",
+        v2: "0x261e62bc6A26103187d9fCD41e0e0E1880DC0970",   // v2.1 注册表工厂（新的发币入口都走这里）
+        rpcs: ["https://bsc-dataseed.bnbchain.org","https://bsc-dataseed1.bnbchain.org","https://bsc-dataseed2.bnbchain.org","https://bsc-rpc.publicnode.com","https://bsc.publicnode.com","https://binance.llamarpc.com"],
+        label: "主网", explorer: "https://bscscan.com" };
+  if (test) window.NOVA_FACTORY = window.NET.v19;  // 测试网统一走 V19 工厂
+})();
+</script>
+<script src="tokenCode.js?v=343"></script>
+<script src="i18n.js?v=343"></script>
+<script src="app.js?v=343"></script>
+<script src="modular.js?v=343"></script>
+<div id="agentModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head"><b>币安 AI 发币指令</b><button id="agentClose" class="mini" type="button">×</button></div>
+    <p class="hint">把下面整段复制，发给你的币安 AI（Agentic Wallet）执行。合约只接受持有 Agent ID（名字.ai）的钱包。</p>
+    <textarea id="agentPrompt" rows="10" readonly></textarea>
+    <div class="hint" id="agentMeta"></div>
+    <button id="agentCopy" class="btn primary wide" type="button">复制指令</button>
+  </div>
+</div>
+</body>
+</html>

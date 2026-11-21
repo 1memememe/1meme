@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Docs · 1meme.meme</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<link rel="stylesheet" href="style.css?v=64"/>
+<style>
+.doc{max-width:820px;padding:10px 0 60px}
+.doc h1{font-size:34px;letter-spacing:-1px;margin:10px 0 6px}
+.doc h2{font-size:20px;margin:32px 0 10px;padding-left:12px;border-left:6px solid #b8860b}
+.doc h3{font-size:15px;margin:20px 0 6px}
+.doc p,.doc li{font-size:14px;line-height:1.9;color:#eaecef}
+.doc code{background:#1e2329;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:1px 6px;font-size:12.5px;word-break:break-all}
+.doc table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+.doc th{background:#1e2329;color:#f0b90b;text-align:left;padding:9px 12px}
+.doc td{border-bottom:1px solid rgba(255,255,255,.08);padding:9px 12px}
+.doc .note{background:#1e2329;border:2px solid rgba(240,185,11,.35);border-radius:12px;padding:14px 18px;margin:16px 0;font-size:13px;line-height:1.8}
+.doc .warn{background:rgba(246,70,93,.10);border-color:rgba(246,70,93,.55);color:#ffb3bd}
+.doc a{color:#f0b90b}
+html,body{background:#0b0e11 !important}
+#bg,.noise{display:none !important}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:40px;max-width:1040px;margin:0 auto;padding:24px 0 70px}
+.side{position:sticky;top:90px;align-self:start;font-size:15px}
+.side a{display:block;padding:10px 12px;border-radius:9px;color:#848e9c;text-decoration:none;margin-bottom:2px}
+.side a:hover{background:rgba(255,255,255,.05)}
+.side a.on{background:rgba(240,185,11,.15);color:#f0b90b;font-weight:700}
+.side .grp{font-size:11px;color:#5e6673;margin:0 12px 8px;letter-spacing:.5px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.side{position:static;display:flex;gap:8px;overflow-x:auto}.side .grp{display:none}}
+.lang-switch{display:flex;gap:8px;margin:8px 0 10px}
+.lang-switch button{background:transparent;border:1.5px solid rgba(255,255,255,.15);border-radius:999px;padding:6px 14px;font-size:12.5px;font-family:inherit;cursor:pointer;font-weight:600;color:#848e9c}
+.lang-switch button.on{background:#f0b90b;color:#0b0e11;border-color:#f0b90b}
+html[lang="en"] .only-zh,html[lang="ja"] .only-zh,html[lang="ko"] .only-zh,html[lang="vi"] .only-zh,html[lang="zh-TW"] .only-zh{display:none}
+html[lang="zh-CN"] .only-en{display:none}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="noise"></div>
+<header>
+  <a class="brand" href="/"><span class="logo">1</span><b>1meme.meme</b><span class="tag">Launchpad</span></a>
+  <nav>
+    <a href="/"><span class="only-zh">首页</span><span class="only-en">Home</span></a>
+    <a href="/#/create"><span class="only-zh">发币</span><span class="only-en">Launch</span></a>
+    <a href="/docs.html"><span class="only-zh">文档</span><span class="only-en">Docs</span></a>
+  <a href="/about.html"><span class="only-zh">关于</span><span class="only-en">About</span></a>
+  </nav>
+  <a class="btn ghost" href="/"><span class="only-zh">进入平台</span><span class="only-en">Enter App</span></a>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="grp">DOCS</div>
+    <a href="/docs.html" class="on"><span class="only-zh">概览</span><span class="only-en">Overview</span></a>
+    <a href="/docs-quickstart.html"><span class="only-zh">快速开始</span><span class="only-en">Quick start</span></a>
+    <a href="/docs-contracts.html"><span class="only-zh">合约接口</span><span class="only-en">Contracts</span></a>
+  </aside>
+<main class="doc">
+  <div class="lang-switch">
+    <button data-lang="zh-CN" type="button">简体中文</button>
+    <button data-lang="en" type="button">English</button>
+  </div>
+
+  <!-- 中文 -->
+  <div class="only-zh">
+    <h1>文档</h1>
+    <p>1meme.meme 是部署在 BNB Smart Chain 上的自建代币发射台。任何人可以创建代币、在联合曲线上交易，募满后自动毕业到 PancakeSwap。</p>
+
+    <h2>核心参数</h2>
+    <table>
+      <tr><th style="width:38%">项目</th><th>数值</th></tr>
+      <tr><td>代币总量</td><td>1,000,000,000（10 亿）</td></tr>
+      <tr><td>曲线售卖量</td><td>800,000,000（8 亿）</td></tr>
+      <tr><td>虚拟底池</td><td>5 BNB</td></tr>
+      <tr><td>毕业线</td><td>创建时可选 <b>5 / 15 / 30 BNB</b>，默认 15 BNB</td></tr>
+      <tr><td>平台手续费</td><td>内盘买卖各 <b>1%</b>（归平台，税之外另收）；毕业后 DEX 交易按 <b>0.3%</b> 协议费（V2.1 蝴蝶模式）</td></tr>
+      <tr><td>交易税</td><td>买卖可分别设置 <b>0–10% 任意值</b>（1 bps = 0.01%，如 2%=200、3.5%=350），另可设置<b>转账税</b>（毕业后 DEX 交易继续收税）；创建后<b>不可修改</b></td></tr>
+      <tr><td>机制模块</td><td><b>308 个模块</b>，每个币最多组合 <b>4 个</b>：奖励与分红（12）/ 游戏与彩蛋（~200）/ 经济机制（税、限额、释放）/ 社交与公益 / 社区机制（地推、师徒）/ 行为奖励。每个模块独立代理、状态按币隔离</td></tr>
+      <tr><td>毕业后机制（V2.1）</td><td>毕业后 DEX 每笔交易的<b>转账税以代币形式累积</b>在币合约 → 达动态阈值（5 万~40 万枚，自动调节）→ 任何人可触发<b>清算</b>（主池换 BNB，含滑点保护）→ 扣 0.3% 平台费 → 其余进奖金池 → 分红/玩法<b>永续</b>；金额类玩法按转账量判定，排名类每 7 天滚动</td></tr>
+      <tr><td>创建费</td><td><b>0.001 BNB</b>（平台收取）+ 链上 gas（约 0.001–0.003 BNB）</td></tr>
+      <tr><td>靓号溢价</td><td>使用尾号 1111 时创建费 0.002 BNB（可选，不用靓号则 0.001）</td></tr>
+      <tr><td>创建者首买上限</td><td>总量的 5%（5000 万枚），超出自动截断并退款</td></tr>
+      <tr><td>毕业处理</td><td>PancakeSwap 建池，LP 转至 <code>0x000000000000000000000000000000000000dEaD</code></td></tr>
+    </table>
+
+    <h2>定价机制</h2>
+    <p>采用恒定乘积曲线，合约内维护 <code>x = 5 + realQuote</code>、<code>y = 800,000,000 - sold</code>：</p>
+    <p><code>买入：out = y − (x × y) ÷ (x + qIn)</code></p>
+    <p><code>卖出：out = x − (x × y) ÷ (y + tokenIn)</code></p>
+    <p>手续费 1% 在每次交易时立即转给平台地址，不累积在合约内。</p>
+
+    <h2>创建代币</h2>
+    <ul>
+      <li>填写名称、符号、描述、社交链接，可选上传图片</li>
+      <li>每个代币的地址尾号固定为 <code>1111</code>（CREATE2 生成，无需用户操作）</li>
+      <li>创建时可选首买，最多 5%，超出部分自动退款</li>
+    </ul>
+
+
+    <h2>三种发币方式</h2>
+    <table>
+      <tr><th style="width:26%">方式</th><th>说明</th></tr>
+      <tr><td>手动发币（简洁模式）</td><td>只有平台 1% 手续费，<b>0 税、0 机制</b>，走 v2.1 引擎。适合只要一个干净代币的场景。</td></tr>
+      <tr><td>AI 发币（机制模式）</td><td>用一句话描述玩法，AI 生成税率与机制（<b>308 个模块里最多选 4 个</b>），创建后<b>全部锁死不可改</b>，并附机制审查报告。任何钱包都能发、发出来的币谁都能买。</td></tr>
+      <tr><td><a href="/agent.html">Agent ID 发币</a>（币安 AI / CLI）</td><td>只有持有 <b>Agent ID（名字.ai）</b> 的钱包能发；发出来的币<b>内盘只有 Agent ID 钱包能买</b>（可设 1–1440 分钟专属窗口，到期对所有人开放）。支持三种操作方式：让币安 AI 读 <code>skill.md</code> 自动发、跑 <code>1meme</code> CLI、或在网页连钱包直发。</td></tr>
+    </table>
+
+    <h2>Agent ID 发币（币安 AI / 技能包）</h2>
+    <p>Agent ID 是币安在 BNB Chain 上发放的身份 NFT（合约 <code>0x60b9262456de011f7d15a54cdd8c48baaa8b022f</code>，SPACE ID Agent ID，ERC-721 不可转让），每人一个，形如 <code>名字.ai</code>。平台用它做准入：</p>
+    <ul>
+      <li><b>谁能发</b>：只有 <code>balanceOf(钱包) &gt; 0</code> 的地址</li>
+      <li><b>谁能买</b>：内盘（毕业前）只有 Agent ID 持有者；设了窗口则到期后所有人可买；毕业后 DEX 自由交易</li>
+    </ul>
+    <table>
+      <tr><th style="width:30%">资源</th><th>说明</th></tr>
+      <tr><td><a href="/agent.html">发币指南</a></td><td>三步图文教程（装技能 → 发币 → 更多玩法）</td></tr>
+      <tr><td><a href="/skill.md">skill.md</a></td><td>技能包：给 AI 看的说明书（规则、命令、红线、常用模块、<b>设计引导模式</b>与<b>想法提交通道</b>）</td></tr>
+      <tr><td><a href="/modules.json">modules.json</a></td><td>机器可读模块库：308 个模块的 id / 中文名 / 参数 / 示例</td></tr>
+      <tr><td><a href="/cli.mjs">cli.mjs</a></td><td>命令行工具：<code>node 1meme-cli.mjs launch --json '{...}'</code>，支持 id 或中文模块名</td></tr>
+    </table>
+    <p>典型用法：<code>node 1meme-cli.mjs launch --json '{"from":"0x…","name":"狗狗币","symbol":"DOGE","tax":{"buyTaxBps":200,"sellTaxBps":200},"modules":[{"id":"dividend"},{"id":"jackpot","params":{"n":20}}],"agentWindow":60}'</code></p>
+
+    <h2>让 AI 帮你设计机制</h2>
+    <p>技能包里带「<b>设计引导模式</b>」：你对 AI 说「我想发个币但不知道玩什么」，它会：</p>
+    <ol>
+      <li>先问你 3 个问题（想吸引谁 / 想要什么氛围 / 愿意给多少税）</li>
+      <li>让你先说出自己的想法；想不出来，它再从 <b>308 个模块</b>里给 2–3 套候选组合</li>
+      <li>解释每套「玩起来是什么体验」（只讲玩法，不做收益承诺）</li>
+      <li>发币前先跑校验，确认组合可行</li>
+    </ol>
+    <pre><code>node 1meme-cli.mjs check --json '{"modules":[{"id":"dividend"},{"id":"jackpot","params":{"n":20}}],"tax":{"buyTaxBps":200,"sellTaxBps":200,"dividendBps":5000,"jackpotBps":5000}}'
+✅ 组合可用
+  · dividend（持币分红）
+  · jackpot（抽奖池）</code></pre>
+    <p>校验会拦下：模块超过 4 个、模块 id 不存在、税率超过 10%、税收分配合计超过 100%。</p>
+
+    <h2>把「新机制想法」提交给我们</h2>
+    <p>如果你说的玩法在 308 个模块里没有，AI 会问你<b>是否愿意提交给 1meme 团队</b>，并要一个联系方式（TG / X / 邮箱）。提交格式：</p>
+    <pre><code>node 1meme-cli.mjs idea --json '{"idea":"你的机制描述","contact":"@tg 或邮箱","consent":true}'
+✅ 已提交，编号 ixxxx</code></pre>
+    <ul>
+      <li>必须带 <code>consent:true</code>（表示你本人同意），否则接口拒绝</li>
+      <li>同一 IP 每小时最多 5 条；相同内容会自动去重</li>
+      <li>我们评估后会做成新模块，并联系你</li>
+    </ul>
+    <p>CLI 会调用平台接口生成 calldata → 通过 <code>baw</code>（币安 Agentic Wallet CLI）预览 → 用户在币安 App 确认后广播。平台永远不接触私钥。</p>
+
+    <h2>合约地址</h2>
+    <table>
+      <tr><th style="width:30%">合约</th><th>地址</th></tr>
+      <tr><td>工厂（v2.1，当前主引擎）</td><td><code>0x261e62bc6A26103187d9fCD41e0e0E1880DC0970</code></td></tr>
+      <tr><td>内核（v2.1 蝴蝶模式）</td><td>codeHash <code>0x579db5cd2aefc8869bbafc27c1ef79aa86559b34cd8736c34099150ba077382f</code>（runtime 19,690 B，不可升级）</td></tr>
+      <tr><td>测试网工厂（BSC Testnet 97）</td><td><code>0x247850ce8825a9da0286efdECD3a04B3333C7cE6</code></td></tr>
+      <tr><td>平台费收款</td><td><code>0xA5aCb18453F380FCAD0547Ab5235c87f0eC301b1</code></td></tr>
+      <tr><td>Agent ID 发币入口（AgentLauncher）</td><td><code>0x7914D303b6538D8Caec67Da2533c24C568DEE722</code>（Sourcify 已验证）</td></tr>
+      <tr><td>内盘门控（GateController）</td><td><code>0x29a741A8489D238C5Ca86c4F5B0A8BbA1A56192b</code>（Sourcify 已验证）</td></tr>
+      <tr><td>Agent ID 合约（币安官方）</td><td><code>0x60b9262456de011f7d15a54cdd8c48baaa8b022f</code>（SPACE ID Agent ID / AI）</td></tr>
+      <tr><td>旧版单体工厂（V18，老币仍可交易）</td><td><code>0x40F5C4f2A7367B2AA2Dbc83eF37fD15B1bcdC185</code></td></tr>
+      <tr><td>Pancake Router</td><td><code>0x10ED43C718714eb63d5aA57B78B54704E256024E</code></td></tr>
+    </table>
+    <p>v2.1 工厂已通过 Sourcify 源码验证（exact_match）：<a href="https://repo.sourcify.dev/contracts/full_match/56/0x261e62bc6A26103187d9fCD41e0e0E1880DC0970/" target="_blank" rel="noopener">Sourcify 验证记录</a>；BscScan 地址：<a href="https://bscscan.com/address/0x261e62bc6A26103187d9fCD41e0e0E1880DC0970" target="_blank" rel="noopener">0x261e…0970</a></p>
+
+    <h2>安全与风险</h2>
+    <div class="note warn">
+      <b>请务必阅读</b><br/>
+      合约未经第三方审计，可能存在未知漏洞。代币价格由曲线决定，早期波动剧烈，可能亏损全部本金。
+      平台不对任何代币的价值、项目方行为作背书。请勿投入超过承受能力的资金。
+    </div>
+    <ul>
+      <li>合约无 owner 提款权限、无增发、无暂停开关</li>
+      <li>模块钩子（收税/买入/卖出/毕业通知）只有代币合约自己能调用，外部无法伪造买家或权重（2026-11-05 修复并链上实证）</li>
+      <li>抽奖/幸运区块的中奖者只会从真实买家里选出</li>
+      <li>毕业前流动性锁在代币合约内，毕业后进入 PancakeSwap 池子</li>
+      <li>平台不托管用户资产，私钥始终由用户钱包保管</li>
+    </ul>
+
+    <h2>常见问题</h2>
+    <h3>为什么我的币在 GMGN 上无法交易？</h3>
+    <p>毕业前代币只在曲线合约内交易，没有 PancakeSwap 交易对，DEX 聚合器找不到交易路径。募满 15 BNB 毕业建池后即可正常交易。</p>
+    <h3>手续费收多少？</h3>
+    <p>买卖各 1%，交易时立即扣除并转入平台地址。</p>
+    <h3>创建费为什么页面看不到？</h3>
+    <p>创建费在钱包签名时才会显示，页面不单独列出。</p>
+    <h3>模块奖励怎么领？</h3>
+    <p>打开代币详情页的「机制模块」卡片：持币分红/早期买家/持有打卡/交易量排行显示你的可领金额，点「领取」即可到账；抽奖、幸运区块、价格里程碑由链上自动发放。</p>
+    <h3>抽奖中奖者是谁？</h3>
+    <p>每 N 笔买入从真实买家列表中随机抽一名，中奖记录和金额永久留在链上；外部地址无法把自己塞进买家名单。</p>
+    <h3>毕业需要多久？</h3>
+    <p>取决于买入量。真实募集达到 15 BNB 时自动触发，无需人工操作。</p>
+    <h3>靓号地址怎么实现？</h3>
+    <p>使用 CREATE2 与本地计算 salt，链上仅校验地址尾号是否为 1111，不额外消耗 gas。</p>
+  </div>
+
+  <!-- English -->
+  <div class="only-en">
+    <h1>Documentation</h1>
+    <p>1meme.meme is a self-hosted token launchpad on BNB Smart Chain. Anyone can create a token, trade it on a bonding curve, and it graduates to PancakeSwap automatically once the raise target is met.</p>
+
+    <h2>Core parameters</h2>
+    <table>
+      <tr><th style="width:38%">Item</th><th>Value</th></tr>
+      <tr><td>Total supply</td><td>1,000,000,000</td></tr>
+      <tr><td>Curve supply</td><td>800,000,000</td></tr>
+      <tr><td>Virtual reserve</td><td>5 BNB</td></tr>
+      <tr><td>Graduation target</td><td>Choose <b>5 / 15 / 30 BNB</b> at creation (default 15)</td></tr>
+      <tr><td>Platform fee</td><td>1% on bonding-curve buys/sells; <b>0.3%</b> protocol fee on post-graduation DEX trades (V2.1)</td></tr>
+      <tr><td>Trading tax</td><td>Buy/sell tax is <b>any 0–10%</b> (1 bps steps); an extra transfer tax may be set for post-graduation DEX trades. <b>Immutable after launch</b></td></tr>
+      <tr><td>Modules</td><td><b>308 modules</b>, up to <b>4 per token</b>: rewards & dividends, games & lotteries, economic mechanics, social & charity, community/MLM, behavioural rewards. Each module runs in its own proxy (isolated storage).</td></tr>
+      <tr><td>Post-graduation (V2.1)</td><td>DEX transfer tax accrues in tokens → dynamic liquidation threshold (50k–400k tokens) → anyone can liquidate to BNB (slippage-protected) → 0.3% platform fee → reward pools keep paying forever; amount-based games switch to transfer-size triggers, rankings roll weekly</td></tr>
+      <tr><td>Creation fee</td><td><b>0.001 BNB</b> (platform) + gas (~0.001–0.003 BNB)</td></tr>
+      <tr><td>Vanity surcharge</td><td>0.002 BNB for the 1111 suffix (optional)</td></tr>
+      <tr><td>Creator first buy cap</td><td>5% of supply; excess is refunded automatically</td></tr>
+      <tr><td>Graduation</td><td>PancakeSwap pool created, LP sent to <code>0x000000000000000000000000000000000000dEaD</code></td></tr>
+    </table>
+
+    <h2>Pricing</h2>
+    <p>Constant product curve with <code>x = 5 + realQuote</code> and <code>y = 800,000,000 - sold</code>:</p>
+    <p><code>buy: out = y − (x × y) ÷ (x + qIn)</code></p>
+    <p><code>sell: out = x − (x × y) ÷ (y + tokenIn)</code></p>
+    <p>The 1% fee is transferred to the platform address on every trade and never accumulates in the contract.</p>
+
+    <h2>Creating a token</h2>
+    <ul>
+      <li>Provide name, symbol, description and social links; optionally upload a logo</li>
+      <li>Every token address ends in <code>1111</code> (generated via CREATE2, no action needed)</li>
+      <li>Optional creator first buy, capped at 5% with automatic refund of the excess</li>
+    </ul>
+
+    <h2>Three ways to launch</h2>
+    <table>
+      <tr><th style="width:26%">Mode</th><th>Details</th></tr>
+      <tr><td>Manual (simple)</td><td>Platform fee 1% only — <b>0 tax, 0 modules</b>, runs on the v2.1 engine.</td></tr>
+      <tr><td>AI (mechanics)</td><td>Describe the idea in one sentence; AI picks up to <b>4 of 308 modules</b> plus tax. Locked forever after creation. Any wallet can launch and buy.</td></tr>
+      <tr><td><a href="/agent.html">Agent ID launch</a> (Binance AI / CLI)</td><td>Only wallets holding an <b>Agent ID (name.ai)</b> can launch; the token's bonding curve is then <b>Agent-ID-only</b> (optional 1–1440 min exclusive window, then open to everyone). Launch via Binance AI reading <code>skill.md</code>, the <code>1meme</code> CLI, or the web UI.</td></tr>
+    </table>
+
+    <h2>Agent ID launch (Binance AI / skill)</h2>
+    <p>Agent ID is Binance's non-transferable identity NFT on BNB Chain (<code>0x60b9262456de011f7d15a54cdd8c48baaa8b022f</code>, SPACE ID Agent ID). The platform uses it as an access check:</p>
+    <ul>
+      <li><b>Who can launch</b>: only addresses with <code>balanceOf(wallet) &gt; 0</code></li>
+      <li><b>Who can buy</b>: before graduation only Agent ID holders (or anyone once the optional window opens); after graduation the DEX is open to all</li>
+    </ul>
+    <p>Resources: <a href="/agent.html">guide</a> · <a href="/skill.md">skill.md</a> (what the AI reads) · <a href="/modules.json">modules.json</a> (machine-readable 308-module catalogue) · <a href="/cli.mjs">cli.mjs</a>.</p>
+
+    <h2>Let the AI design the mechanics</h2>
+    <p>The skill ships a <b>design mode</b>: tell your AI “I want to launch a token but don't know what to build” and it will:</p>
+    <ol>
+      <li>ask 3 questions (who it's for / what vibe / how much tax)</li>
+      <li>let you describe your own idea first; if you're stuck, it proposes 2–3 combos from the <b>308 modules</b></li>
+      <li>explain how each combo <i>plays</i> (no return promises)</li>
+      <li>validate the combo before launching</li>
+    </ol>
+    <pre><code>node 1meme-cli.mjs check --json '{"modules":[{"id":"dividend"},{"id":"jackpot","params":{"n":20}}],"tax":{"buyTaxBps":200,"sellTaxBps":200,"dividendBps":5000,"jackpotBps":5000}}'
+✅ combo OK
+  · dividend (Holder Dividend)
+  · jackpot (Jackpot)</code></pre>
+    <p>The check rejects: more than 4 modules, unknown module ids, tax above 10%, and tax splits above 100%.</p>
+
+    <h2>Send us a mechanic we don't have</h2>
+    <p>If your idea isn't among the 308 modules, the AI asks whether you want to <b>submit it to the 1meme team</b> and for a contact (TG / X / email):</p>
+    <pre><code>node 1meme-cli.mjs idea --json '{"idea":"your mechanic","contact":"@tg or email","consent":true}'
+✅ submitted, id ixxxx</code></pre>
+    <ul>
+      <li><code>consent:true</code> is required (confirms you agreed), otherwise the API refuses</li>
+      <li>Rate limited to 5 per hour per IP; identical submissions are de-duplicated</li>
+      <li>We review it, build it as a new module, and get back to you</li>
+    </ul>
+
+    <h2>Contracts</h2>
+    <table>
+      <tr><th style="width:30%">Contract</th><th>Address</th></tr>
+      <tr><td>Factory (v2.1, current engine)</td><td><code>0x261e62bc6A26103187d9fCD41e0e0E1880DC0970</code></td></tr>
+      <tr><td>Kernel (v2.1)</td><td>codeHash <code>0x579db5cd2aefc8869bbafc27c1ef79aa86559b34cd8736c34099150ba077382f</code> (19,690 B, non-upgradeable)</td></tr>
+      <tr><td>Testnet factory (BSC Testnet 97)</td><td><code>0x247850ce8825a9da0286efdECD3a04B3333C7cE6</code></td></tr>
+      <tr><td>Platform fee receiver</td><td><code>0xA5aCb18453F380FCAD0547Ab5235c87f0eC301b1</code></td></tr>
+      <tr><td>Agent ID launcher (AgentLauncher)</td><td><code>0x7914D303b6538D8Caec67Da2533c24C568DEE722</code> (Sourcify verified)</td></tr>
+      <tr><td>Curve gate (GateController)</td><td><code>0x29a741A8489D238C5Ca86c4F5B0A8BbA1A56192b</code> (Sourcify verified)</td></tr>
+      <tr><td>Agent ID contract (Binance)</td><td><code>0x60b9262456de011f7d15a54cdd8c48baaa8b022f</code> (SPACE ID Agent ID / AI)</td></tr>
+      <tr><td>Legacy monolithic factory (V18)</td><td><code>0x40F5C4f2A7367B2AA2Dbc83eF37fD15B1bcdC185</code></td></tr>
+      <tr><td>Pancake Router</td><td><code>0x10ED43C718714eb63d5aA57B78B54704E256024E</code></td></tr>
+    </table>
+    <p>The v2.1 factory is verified on Sourcify (exact_match): <a href="https://repo.sourcify.dev/contracts/full_match/56/0x261e62bc6A26103187d9fCD41e0e0E1880DC0970/" target="_blank" rel="noopener">Sourcify record</a>.</p>
+
+    <h2>Security and risks</h2>
+    <div class="note warn">
+      <b>Please read</b><br/>
+      The contracts have not been audited by a third party. Prices are determined by the curve and can be highly volatile; you may lose your entire principal.
+      The platform does not endorse any token or team. Never invest more than you can afford to lose.
+    </div>
+    <ul>
+      <li>No owner withdrawal, no minting, no pause switch</li>
+      <li>Liquidity stays in the token contract until graduation, then moves to PancakeSwap</li>
+      <li>The platform never custodies user funds; private keys stay in your wallet</li>
+    </ul>
+
+    <h2>FAQ</h2>
+    <h3>Why can't I trade this token on GMGN?</h3>
+    <p>Before graduation the token only trades on the bonding curve contract, so there is no PancakeSwap pair for DEX aggregators to route through. Once 15 BNB is raised, a pool is created and any DEX tool can trade it.</p>
+    <h3>What is the fee?</h3>
+    <p>1% on both buys and sells, transferred to the platform address at trade time.</p>
+    <h3>Why is the creation fee not shown?</h3>
+    <p>It is included in the transaction and shown by your wallet when you sign.</p>
+    <h3>How long does graduation take?</h3>
+    <p>It depends on buying activity. It triggers automatically when 15 BNB has been raised.</p>
+    <h3>How do vanity addresses work?</h3>
+    <p>A salt is computed locally with CREATE2; the contract only verifies the address suffix, so no extra gas is spent.</p>
+  </div>
+</main>
+</div>
+
+<footer>1meme.meme · BSC</footer>
+<script>
+(function(){
+  const saved = localStorage.getItem("1meme.lang") || "zh-CN";
+  const lang = saved === "zh-CN" ? "zh-CN" : "en";   // 其余语言先用英文
+  document.documentElement.lang = lang;
+  document.querySelectorAll(".lang-switch button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.lang === lang);
+    b.onclick = function(){
+      const l = b.dataset.lang;
+      localStorage.setItem("1meme.lang", l);
+      document.documentElement.lang = l;
+      document.querySelectorAll(".lang-switch button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    };
+  });
+})();
+</script>
+</body>
+</html>

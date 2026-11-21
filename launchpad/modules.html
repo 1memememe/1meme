@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模块图鉴 · 1meme.meme</title>
+<style>
+:root {
+  --bg: #0b0e11; --ink: #eaecef; --sub: #848e9c; --line: rgba(255,255,255,.08);
+  --accent: #f0b90b; --card: #181a20; --radius: 18px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+}
+nav {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: saturate(180%) blur(20px); background: rgba(11,14,17,.86);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 22px; height: 52px; display: flex; align-items: center; gap: 26px; }
+.logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 17px; text-decoration: none; color: var(--ink); }
+.logo .mark {
+  width: 27px; height: 27px; border-radius: 7px; background: #f0b90b; color: #0b0e11;
+  display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800;
+}
+.nav-links { display: flex; gap: 22px; margin-left: auto; }
+.nav-links a { color: var(--sub); text-decoration: none; font-size: 14px; font-weight: 500; }
+.nav-links a:hover { color: var(--ink); }
+.nav-links a.on { color: var(--ink); }
+.lang-mini { display: inline-flex; gap: 6px; margin-left: 6px; }
+.lang-mini a { color: var(--sub); text-decoration: none; font-size: 13px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 7px; }
+.lang-mini a:hover { color: var(--ink); }
+
+.hero { text-align: center; padding: 72px 22px 40px; }
+.hero h1 { font-size: 52px; font-weight: 700; letter-spacing: -0.02em; }
+.hero h1 em { font-style: normal; background: linear-gradient(120deg, #b8860b, #d4a017); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { color: var(--sub); font-size: 19px; margin-top: 14px; }
+.hero .stat { margin-top: 26px; display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; }
+.hero .stat div { text-align: center; }
+.hero .stat b { font-size: 34px; font-weight: 700; display: block; }
+.hero .stat span { color: var(--sub); font-size: 14px; }
+
+.bar { max-width: 1100px; margin: 8px auto 0; padding: 0 22px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.search { flex: 1 1 260px; padding: 11px 16px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; outline: none; background: var(--bg); color: var(--ink); }
+.search:focus { border-color: var(--accent); }
+.chip {
+  padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg);
+  font-size: 14px; cursor: pointer; color: var(--sub); font-weight: 500; transition: all .15s;
+}
+.chip:hover { color: var(--ink); border-color: #c9c9cf; }
+.chip.on { background: #0a0a0c; color: #fff; border-color: #0a0a0c; }
+
+.gallery { max-width: 1100px; margin: 26px auto 90px; padding: 0 22px; }
+.cat-title { font-size: 21px; font-weight: 700; margin: 38px 0 16px; display: flex; align-items: baseline; gap: 10px; }
+.cat-title span { color: var(--sub); font-size: 14px; font-weight: 500; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.card {
+  background: var(--card); border-radius: var(--radius); padding: 18px;
+  display: flex; flex-direction: column; gap: 7px; transition: transform .15s;
+}
+.card:hover { transform: translateY(-2px); }
+.card .id { font-size: 11px; color: var(--sub); font-family: ui-monospace, Menlo, monospace; }
+.card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card h3 { font-size: 17px; font-weight: 650; }
+.card .tag { font-size: 11px; color: #fff; background: #0a0a0c; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.card .how { font-size: 13.5px; color: #3a3a3f; line-height: 1.55; flex: 1; }
+.card .params { font-size: 12px; font-weight: 600; margin-top: 8px; }
+.card .params.need { color: var(--accent); }
+.card .params.none { color: #0ecb81; }
+.card .params span { color: var(--sub); font-weight: 500; }
+.card .example { font-size: 12px; color: var(--sub); line-height: 1.5; background: var(--bg); border-radius: 8px; padding: 6px 9px; }
+.empty { text-align: center; color: var(--sub); padding: 60px 0; }
+footer { border-top: 1px solid var(--line); padding: 26px 22px; text-align: center; color: var(--sub); font-size: 13px; }
+.fade { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+.fade.in { opacity: 1; transform: none; }
+@media (max-width: 640px) {
+  .hero h1 { font-size: 36px; }
+  .nav-links { gap: 14px; }
+}
+</style>
+<script src="i18n.js?v=325"></script>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="/"><span class="mark">1</span>1meme.meme</a>
+    <div class="nav-links">
+      <a href="/">发币</a>
+      <a href="/about.html">关于</a>
+      <a class="on" href="/modules.html">模块图鉴</a>
+      <span class="lang-mini"><a href="javascript:;" onclick="switchLang('zh-CN')">中</a><a href="javascript:;" onclick="switchLang('en')">EN</a></span>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>模块<em>图鉴</em></h1>
+  <p>平台全部机制模块一览 · 每个币最多组合 4 个</p>
+  <p style="font-size:14px;max-width:720px;margin:10px auto 0;line-height:1.7">
+    <b style="color:#f0b90b">● 发币时要填</b> = 这个玩法有旋钮，在发币时说数值就行（不说就按默认值）；
+    <b style="color:#0ecb81">● 无需填写</b> = 没有旋钮，接到多少税就自动分多少。
+  </p>
+  <div class="stat">
+    <div><b id="stTotal">–</b><span>模块总数</span></div>
+    <div><b id="stCombos">–</b><span>理论组合数</span></div>
+  </div>
+</div>
+
+<div class="bar">
+  <input class="search" id="q" placeholder="搜索模块名 / 玩法（如：抽奖、分红、周五…）">
+</div>
+
+<div class="gallery" id="gallery"><div class="empty" id="galleryEmpty">加载中…</div></div>
+
+<footer>1meme.meme · BSC · 机制由 AI 生成，底线写死在链上</footer>
+
+<script>
+const CATS = {
+  reward: { name: '奖励与分红', desc: '按持仓/次数/花费分税池', nameEn: 'Rewards & dividends', descEn: 'Split the tax pool by holdings / trades / spend' },
+  game: { name: '游戏与彩蛋', desc: '抽奖、时段、信号类玩法', nameEn: 'Games & surprises', descEn: 'Draws, time windows, signal-based plays' },
+  economic: { name: '经济机制', desc: '税池分配与排名奖励', nameEn: 'Economic mechanics', descEn: 'Tax allocation and ranking rewards' },
+  social: { name: '社交与公益', desc: '推荐、慈善、社区类', nameEn: 'Social & charity', descEn: 'Referrals, charity, community' },
+  community: { name: '社区机制', desc: '空投与社区活动', nameEn: 'Community mechanics', descEn: 'Airdrops and community events' },
+  _: { name: '其他', desc: '', nameEn: 'Other', descEn: '' },
+};
+const EN = () => (window.getLang && window.getLang() === 'en');
+const L = (zh, en) => (EN() ? en : zh);
+function switchLang(code){ window.setLang(code); location.reload(); }
+const $ = (id) => document.getElementById(id);
+let ALL = [];
+let curCat = '';
+
+async function load() {
+  try {
+    const r = await fetch('/api/v2/modules' + (EN() ? '?lang=en' : ''), { cache: 'no-store' });
+    const j = await r.json();
+    if (!j.ok || !Array.isArray(j.modules)) throw new Error('no modules');
+    ALL = j.modules;
+    $('stTotal').textContent = ALL.length;
+    $('stCombos').textContent = combos(ALL.length).toLocaleString('zh-CN');
+    const bar = document.createElement('div');
+    bar.className = 'bar-cats';
+    const cats = {};
+    for (const m of ALL) { const c = m.category || '_'; (cats[c] = cats[c] || []).push(m); }
+    const chipRow = document.createElement('div');
+    chipRow.style.cssText = 'max-width:1100px;margin:0 auto;padding:0 22px;display:flex;gap:10px;flex-wrap:wrap;';
+    const mk = (key, label, on, count) => {
+      const c = document.createElement('button');
+      c.className = 'chip' + (on ? ' on' : '');
+      c.textContent = label + (EN() ? ' (' : '（') + count + (EN() ? ')' : '）');
+      c.dataset.cat = on ? '' : key;
+      c.onclick = () => { curCat = on ? '' : key; window.__syncChips && window.__syncChips(); render(); };
+      chipRow.appendChild(c);
+    };
+    const syncChips = () => {
+      document.querySelectorAll('.chip').forEach((c) => {
+        c.classList.toggle('on', c.dataset.cat === curCat);
+      });
+    };
+    mk('', L('全部', 'All'), true, ALL.length);
+    for (const k of Object.keys(cats)) {
+      if (k === '_') continue;
+      const cm = CATS[k] || {};
+      mk(k, L(cm.name, cm.nameEn) || k, false, cats[k].length);
+    }
+    if (cats['_']) mk('_', L('其他', 'Other'), false, cats['_'].length);
+    $('gallery').before(chipRow);
+    render();
+    window.__syncChips = syncChips;
+  } catch (e) {
+    $('gallery').innerHTML = '<div class="empty">图鉴加载失败，请刷新重试</div>';
+  }
+}
+
+function combos(n) {
+  // C(n,1)+C(n,2)+C(n,3)+C(n,4)
+  let t = 0;
+  for (let k = 1; k <= 4; k++) {
+    let c = 1;
+    for (let i = 0; i < k; i++) c = c * (n - i) / (i + 1);
+    t += c;
+  }
+  return t;
+}
+
+function fmtParams(p) {
+  const t = String(p || '').trim();
+  if (!t) return '';
+  if (/^无参数/.test(t)) {
+    const extra = t.replace(/^无参数\s*[（(]?/, '').replace(/[）)]\s*$/, '').trim();
+    return '<div class="params none"><b>● ' + L('无需填写', 'No input') + '</b><span> · ' + (extra || L('按发币时设的税收分配自动生效', 'works automatically from your tax split')) + '</span></div>';
+  }
+  return '<div class="params need"><b>● ' + L('发币时要填', 'Fill at launch') + '</b><span> · ' + t + '</span></div>';
+}
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  let list = ALL.filter((m) => (curCat === '' || (m.category || '_') === curCat));
+  if (q) list = list.filter((m) => (m.name || '').toLowerCase().includes(q) || (m.note || '').toLowerCase().includes(q) || m.id.toLowerCase().includes(q));
+  const g = $('gallery');
+  if (!list.length) { g.innerHTML = '<div class="empty">' + L('没有匹配的模块', 'No matching modules') + '</div>'; return; }
+  const byCat = {};
+  for (const m of list) { const c = m.category || '_'; (byCat[c] = byCat[c] || []).push(m); }
+  let html = '';
+  for (const c of Object.keys(byCat)) {
+    const meta = CATS[c] || CATS['_'];
+    html += '<div class="cat-title">' + L(meta.name, meta.nameEn || meta.name) + ' <span>' + L(meta.desc, meta.descEn || meta.desc) + '</span></div><div class="grid">';
+    for (const m of byCat[c]) {
+      const catMeta = CATS[m.category] || {};
+      const tag = L(catMeta.name, catMeta.nameEn) || m.category || '';
+      html += '<div class="card fade">' +
+        '<div class="card-top"><h3>' + (m.name || m.id) + '</h3><span class="tag">' + tag + '</span></div>' +
+        '<div class="id">' + m.id + '</div>' +
+        '<div class="how">' + (m.how || m.note || '—').replace(/^V\d+ 注册表模式：/, '') + '</div>' +
+        fmtParams(m.playParams) +
+        (m.example ? '<div class="example">' + L('示例：「', 'e.g. “') + m.example + L('」', '”') + '</div>' : '') +
+        '</div>';
+    }
+    html += '</div>';
+  }
+  g.innerHTML = html;
+  requestAnimationFrame(() => {
+    g.querySelectorAll('.fade').forEach((el, i) => setTimeout(() => el.classList.add('in'), i * 24));
+  });
+}
+
+$('q').addEventListener('input', () => { render(); });
+load();
+setTimeout(() => { document.querySelectorAll('.fade').forEach((el) => el.classList.add('in')); }, 3000);
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){ window.applyI18n && window.applyI18n(); });
+</script>
+</body>
+</html>

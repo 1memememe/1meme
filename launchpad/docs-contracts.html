@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>合约接口 · 1meme.meme</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<link rel="stylesheet" href="style.css?v=71"/>
+<style>
+html,body{background:#0b0e11 !important}
+#bg,.noise{display:none !important}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:36px;max-width:1040px;margin:0 auto;padding:24px 0 70px}
+.side{position:sticky;top:90px;align-self:start;font-size:15px}
+.side a{display:block;padding:10px 12px;border-radius:9px;color:#848e9c;text-decoration:none;margin-bottom:2px}
+.side a:hover{background:rgba(255,255,255,.05)}
+.side a.on{background:rgba(240,185,11,.15);color:#f0b90b;font-weight:700}
+.side .grp{font-size:11px;color:#5e6673;margin:14px 10px 4px;letter-spacing:.5px}
+.doc h1{font-size:30px;margin:0 0 12px}
+.doc h2{font-size:19px;margin:28px 0 8px;padding-left:11px;border-left:5px solid #f0b90b}
+.doc h3{font-size:15px;margin:18px 0 6px}
+.doc p,.doc li{font-size:14px;line-height:1.9;color:#eaecef}
+.doc code{background:#1e2329;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:1px 6px;font-size:12.5px;word-break:break-all}
+.doc pre{background:#1e2329;color:#f0b90b;padding:14px 16px;border-radius:10px;font-size:12.5px;overflow-x:auto;line-height:1.6}
+.doc table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.5px}
+.doc th{background:#1e2329;color:#f0b90b;text-align:left;padding:9px 12px}
+.doc td{border-bottom:1px solid rgba(255,255,255,.08);padding:9px 12px;vertical-align:top}
+.doc .note{background:#1e2329;border:2px solid rgba(240,185,11,.35);border-radius:12px;padding:13px 17px;margin:14px 0;font-size:13px}
+.lang-switch{display:flex;gap:8px;margin:0 0 18px}
+.lang-switch button{background:transparent;border:1.5px solid rgba(255,255,255,.15);border-radius:999px;padding:6px 14px;font-size:12.5px;font-family:inherit;cursor:pointer;font-weight:600;color:#848e9c}
+.lang-switch button.on{background:#f0b90b;color:#0b0e11;border-color:#f0b90b}
+html[lang="zh-CN"] .only-en{display:none}
+html:not([lang="zh-CN"]) .only-zh{display:none}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.side{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><span class="logo">1</span><b>1meme.meme</b><span class="tag">Docs</span></a>
+  <nav>
+    <a href="/"><span class="only-zh">首页</span><span class="only-en">Home</span></a>
+    <a href="/docs.html"><span class="only-zh">文档</span><span class="only-en">Docs</span></a>
+    <a href="/#/create"><span class="only-zh">发币</span><span class="only-en">Launch</span></a>
+  <a href="/agent.html"><span class="only-zh">用 AI 发币</span><span class="only-en">Launch with AI</span></a>
+  <a href="/about.html"><span class="only-zh">关于</span><span class="only-en">About</span></a>
+  </nav>
+  <a class="btn ghost" href="/"><span class="only-zh">进入平台</span><span class="only-en">Enter App</span></a>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="grp">DOCS</div>
+    <a href="/docs.html"><span class="only-zh">概览</span><span class="only-en">Overview</span></a>
+    <a href="/docs-quickstart.html"><span class="only-zh">快速开始</span><span class="only-en">Quick start</span></a>
+    <a href="/docs-contracts.html" class="on"><span class="only-zh">合约接口</span><span class="only-en">Contracts</span></a>
+  </aside>
+
+  <main class="doc">
+    <div class="lang-switch">
+      <button data-lang="zh-CN" type="button">简体中文</button>
+      <button data-lang="en" type="button">English</button>
+    </div>
+
+    <div class="only-zh">
+      <h1>合约接口</h1>
+      <p>v2.1 工厂（当前主引擎）：<code>0x261e62bc6A26103187d9fCD41e0e0E1880DC0970</code>（BSC 主网，Sourcify 已验证）</p>
+      <p>v2.1 内核：codeHash <code>0x579db5cd2aefc8869bbafc27c1ef79aa86559b34cd8736c34099150ba077382f</code>（19,690 B，不可升级）</p>
+      <p>测试网工厂（97）：<code>0x247850ce8825a9da0286efdECD3a04B3333C7cE6</code></p>
+      <p>平台费收款：<code>0xA5aCb18453F380FCAD0547Ab5235c87f0eC301b1</code></p>
+      <p>旧版单体工厂（V18，老币仍可交易）：<code>0x40F5C4f2A7367B2AA2Dbc83eF37fD15B1bcdC185</code></p>
+      <p><a href="/abi/factory-abi.json" download>下载工厂 ABI</a> · <a href="/abi/token-abi.json" download>下载代币 ABI</a></p>
+
+      <h2>v2.1 工厂合约（LaunchpadV20）</h2>
+      <h3>发币</h3>
+      <pre>function deploy(bytes code, bytes args, bytes32 salt) payable returns (address token)
+// code = 已登记的 v2.1 内核 initcode（keccak256(code) 在 approved 白名单里）
+// args = abi.encode(string name, string symbol, string meta, address creator,
+//                   address platform, address router, P params,
+//                   tuple(address impl,bytes initData)[] modules)
+// salt = 靓号 salt（尾号 1111）；msg.value ≥ creationFee()</pre>
+      <h3>注册表（仅平台）</h3>
+      <pre>function approveCode(bytes32 codeHash, bool allow)
+function approved(bytes32) view returns (bool)
+function registerImpl(address impl, bool allow)
+function registerManyImpls(address[] impls, bool allow)
+function isImpl(address) view returns (bool)
+function createModule(address impl, bytes initData) returns (address proxy)  // 代币构造时调用
+function isProxy(address) view returns (bool)</pre>
+      <p>当前登记：内核 codeHash <code>0x579db5cd…</code>（19,690 B）与 <b>308 个模块实现</b>。每个代币的每个模块都有独立代理（<code>createModule</code> 创建，存储完全隔离）。</p>
+      <p><b>模块安全</b>：所有模块的 5 个钩子（<code>onTax/onBuy/onSell/onGraduated/onTransfer</code>）都带 <code>require(msg.sender == token)</code>；用户入口（<code>claim()</code>）保持公开。</p>
+
+      <h3>只读接口</h3>
+      <table>
+        <tr><th style="width:34%">函数</th><th>说明</th></tr>
+        <tr><td><code>tokenCount()</code></td><td>已发币总数</td></tr>
+        <tr><td><code>list(from,n)</code></td><td>分页取代币地址</td></tr>
+        <tr><td><code>creationFee()</code></td><td>创建费（0.001 BNB）</td></tr>
+        <tr><td><code>platform()</code></td><td>平台地址（注册表管理 + 创建费收款）</td></tr>
+        <tr><td><code>predict(codeHash, salt)</code></td><td>CREATE2 地址预测</td></tr>
+      </table>
+
+      <h3>事件</h3>
+      <pre>event TokenCreated(address indexed token, address indexed creator, bytes32 indexed codeHash);
+event ModuleRegistered(address indexed module, bool allowed);
+event CodeApproved(bytes32 indexed codeHash, bool allowed);</pre>
+
+      <h2>Agent ID 发币入口（AgentLauncher）</h2>
+      <pre>function launch(
+  bytes code, string name, string symbol, string meta,
+  address router, P p,
+  address[] moduleImpls, bytes[] moduleInitData,
+  bytes32 salt, uint64 windowMinutes
+) payable returns (address token)</pre>
+      <p>行为：</p>
+      <ul>
+        <li><code>require(IAgentID(agentId).balanceOf(msg.sender) &gt; 0)</code>（失败 revert <code>NeedAgentId()</code>）</li>
+        <li>强制 <code>creator = msg.sender</code>、<code>platform</code> 为部署时固定地址</li>
+        <li>强制覆盖 <code>p.nftGate</code>：<code>windowMinutes &gt; 0</code> → GateController；否则 → Agent ID 合约（永久专属）</li>
+        <li>创建费 <code>factory.creationFee()</code>（0.001 BNB），多余 BNB 退回调用者</li>
+        <li>窗口模式下建币后调用 <code>gate.register(token, now + windowMinutes*60)</code></li>
+      </ul>
+      <p>地址：<code>0x7914D303b6538D8Caec67Da2533c24C568DEE722</code>（Sourcify exact_match）；构造参数 <code>(factory, agentId, platform, gate)</code>。</p>
+
+      <h2>内盘门控（GateController）</h2>
+      <pre>function register(address token, uint256 openAt)   // 仅 AgentLauncher
+function balanceOf(address who) view returns (uint256)
+function setLauncher(address)                       // 仅 owner</pre>
+      <p>内核买入时以 <code>staticcall</code> 调本合约的 <code>balanceOf</code>（此时 <code>msg.sender</code> = 代币合约）：</p>
+      <ul>
+        <li><code>openAt[token] != 0 &amp;&amp; now &gt;= openAt</code> → 返回 1（窗口到期，任何人可买）</li>
+        <li>否则 → 按 <code>IAgentID(agentId).balanceOf(who) &gt; 0</code> 返回 1/0</li>
+      </ul>
+      <p>地址：<code>0x29a741A8489D238C5Ca86c4F5B0A8BbA1A56192b</code>（Sourcify exact_match）。</p>
+
+      <h2>Agent ID（币安官方合约）</h2>
+      <p><code>0x60b9262456de011f7d15a54cdd8c48baaa8b022f</code>，SPACE ID Agent ID，symbol <code>AI</code>，ERC-721 不可转让。判断持有：<code>balanceOf(address) &gt; 0</code>。</p>
+
+      <h2>平台辅助接口（HTTP）</h2>
+      <table>
+        <tr><th style="width:34%">接口</th><th>说明</th></tr>
+        <tr><td><code>POST /api/v2/check-combo</code></td><td>发币前校验组合：模块是否存在（≤4）、参数类型、税率 0–1000、税收分配合计 ≤100%；返回 <code>ok / errors / warnings / accepted</code></td></tr>
+        <tr><td><code>POST /api/ideas</code></td><td>新机制提交：需 <code>consent:true</code>；按 IP 限流（5 条/小时）、内容去重</td></tr>
+        <tr><td><code>GET /api/v2/modules?lang=en</code></td><td>308 个模块目录（<code>lang=en</code> 返回英文文案）</td></tr>
+      </table>
+
+      <h2>代币合约</h2>
+      <h3>交易</h3>
+      <table>
+        <tr><th style="width:34%">函数</th><th>说明</th></tr>
+        <tr><td><code>buy(uint256 minOut) payable</code></td><td>BNB 买入，minOut 防滑点</td></tr>
+        <tr><td><code>buyWithToken(uint256 qIn,uint256 minOut)</code></td><td>ERC20 底池币买入（需先 approve）</td></tr>
+        <tr><td><code>sell(uint256 tokensIn,uint256 minQuote)</code></td><td>卖出，毕业后 revert（"grad"）</td></tr>
+        <tr><td><code>liquidate()</code></td><td><b>V2.1</b>：任何人可调；税代币达阈值时经主池换 BNB → 扣 0.3% 平台费 → 进奖金池（含滑点保护，返回分发金额）</td></tr>
+        <tr><td><code>quoteBuy(uint256 qIn)</code></td><td>报价（含 1% 费）</td></tr>
+      </table>
+
+      <h3>状态</h3>
+      <table>
+        <tr><th style="width:34%">函数</th><th>说明</th></tr>
+        <tr><td><code>price()</code></td><td>当前单价（wei / 枚）</td></tr>
+        <tr><td><code>realQuote()</code> / <code>sold()</code></td><td>已募集 / 已售出</td></tr>
+        <tr><td><code>graduated()</code></td><td>是否已毕业</td></tr>
+        <tr><td><code>mainPair()</code> / <code>liqThreshold()</code></td><td><b>V2.1</b>：毕业后主池地址 / 动态清算阈值（5 万~40 万枚自调）</td></tr>
+        <tr><td><code>modules(i)</code> / <code>modulesCount()</code></td><td>该币挂载的模块代理（最多 4 个）</td></tr>
+        <tr><td><code>quote()</code></td><td>底池币地址（0x0 = BNB）</td></tr>
+        <tr><td><code>creator()</code> / <code>meta()</code></td><td>创建者 / 元数据 JSON</td></tr>
+        <tr><td><code>SALE</code> / <code>TOTAL</code> / <code>GRAD_QUOTE</code></td><td>常量：8 亿 / 10 亿 / 15 BNB</td></tr>
+        <tr><td><code>CREATOR_CAP</code></td><td>首买上限（5%）</td></tr>
+      </table>
+
+      <h3>事件</h3>
+      <pre>event Buy(address indexed buyer, uint256 qIn, uint256 out, uint256 price);
+event Sell(address indexed seller, uint256 inQ, uint256 out);
+event Graduated(address pair, uint256 q, uint256 t);
+event Transfer(address indexed from, address indexed to, uint256 value);</pre>
+
+      <h2>代码示例（ethers v6）</h2>
+      <pre>import { JsonRpcProvider, Contract, formatEther } from "ethers";
+
+const provider = new JsonRpcProvider("https://bsc-dataseed.bnbchain.org", 56);
+const token = new Contract(tokenAddress, [
+  "function price() view returns (uint256)",
+  "function realQuote() view returns (uint256)",
+  "function quoteBuy(uint256) view returns (uint256)"
+], provider);
+
+const price = await token.price();       // wei / 枚
+const raised = await token.realQuote();  // 已募集
+console.log(formatEther(price), formatEther(raised));</pre>
+
+      <div class="note">所有读接口免费；写接口需用户钱包签名。合约未经审计，接入方请自行评估风险。</div>
+    </div>
+
+    <div class="only-en">
+      <h1>Contracts</h1>
+      <p>v2.1 factory (current engine): <code>0x261e62bc6A26103187d9fCD41e0e0E1880DC0970</code> (BSC mainnet, Sourcify verified)</p>
+      <p>v2.1 kernel: codeHash <code>0x579db5cd2aefc8869bbafc27c1ef79aa86559b34cd8736c34099150ba077382f</code> (19,690 B, non-upgradeable)</p>
+      <p>Testnet factory (97): <code>0x247850ce8825a9da0286efdECD3a04B3333C7cE6</code></p>
+      <p>Platform fee receiver: <code>0xA5aCb18453F380FCAD0547Ab5235c87f0eC301b1</code></p>
+      <p>Legacy monolithic factory (V18): <code>0x40F5C4f2A7367B2AA2Dbc83eF37fD15B1bcdC185</code></p>
+      <p><a href="/abi/factory-abi.json" download>Download factory ABI</a> · <a href="/abi/token-abi.json" download>Download token ABI</a></p>
+
+      <h2>v2.1 Factory (LaunchpadV20)</h2>
+      <h3>Launch</h3>
+      <pre>function deploy(bytes code, bytes args, bytes32 salt) payable returns (address token)
+// code = approved v2.1 kernel initcode (keccak256(code) whitelisted)
+// args = abi.encode(string name, string symbol, string meta, address creator,
+//                   address platform, address router, P params,
+//                   tuple(address impl,bytes initData)[] modules)
+// salt = vanity salt (suffix 1111); msg.value >= creationFee()</pre>
+      <h3>Registry (platform only)</h3>
+      <pre>function approveCode(bytes32 codeHash, bool allow)
+function approved(bytes32) view returns (bool)
+function registerImpl(address impl, bool allow)
+function registerManyImpls(address[] impls, bool allow)
+function isImpl(address) view returns (bool)
+function createModule(address impl, bytes initData) returns (address proxy)  // called by token constructor
+function isProxy(address) view returns (bool)</pre>
+      <p>Registered today: kernel codeHash <code>0x579db5cd…</code> (19,690 B) and <b>308 module implementations</b>. Each token gets one isolated proxy per module.</p>
+
+      <h3>Read methods</h3>
+      <table>
+        <tr><th style="width:38%">Function</th><th>Description</th></tr>
+        <tr><td><code>tokenCount()</code></td><td>Total tokens</td></tr>
+        <tr><td><code>list(from,n)</code></td><td>Paginated addresses</td></tr>
+        <tr><td><code>creationFee()</code></td><td>Creation fee (0.001 BNB)</td></tr>
+        <tr><td><code>platform()</code></td><td>Platform address (registry admin + creation fee)</td></tr>
+        <tr><td><code>predict(codeHash, salt)</code></td><td>Predict CREATE2 address</td></tr>
+      </table>
+
+      <h3>Events</h3>
+      <pre>event TokenCreated(address indexed token, address indexed creator, bytes32 indexed codeHash);
+event ModuleRegistered(address indexed module, bool allowed);
+event CodeApproved(bytes32 indexed codeHash, bool allowed);</pre>
+
+      <h2>Agent ID launcher (AgentLauncher)</h2>
+      <pre>function launch(bytes code, string name, string symbol, string meta,
+  address router, P p, address[] moduleImpls, bytes[] moduleInitData,
+  bytes32 salt, uint64 windowMinutes) payable returns (address token)</pre>
+      <p>Requires the caller to hold an Agent ID (<code>NeedAgentId()</code> otherwise), forces <code>creator = msg.sender</code>, and overrides <code>p.nftGate</code> to the GateController (when <code>windowMinutes &gt; 0</code>) or the Agent ID contract. Creation fee 0.001 BNB, excess refunded. Address <code>0x7914D303b6538D8Caec67Da2533c24C568DEE722</code>.</p>
+
+      <h2>Curve gate (GateController)</h2>
+      <pre>function register(address token, uint256 openAt)  // launcher only
+function balanceOf(address who) view returns (uint256)</pre>
+      <p>The kernel static-calls <code>balanceOf</code> on every curve buy with <code>msg.sender</code> = token. Returns 1 once the window has opened, otherwise 1 only for Agent ID holders. Address <code>0x29a741A8489D238C5Ca86c4F5B0A8BbA1A56192b</code>.</p>
+
+      <h2>Platform helper APIs (HTTP)</h2>
+      <table>
+        <tr><th style="width:34%">Endpoint</th><th>Purpose</th></tr>
+        <tr><td><code>POST /api/v2/check-combo</code></td><td>Validate a combo before launching: module ids exist (≤4), param types, tax 0–1000, tax splits ≤100%. Returns <code>ok / errors / warnings / accepted</code>.</td></tr>
+        <tr><td><code>POST /api/ideas</code></td><td>Submit a new mechanic: requires <code>consent:true</code>; rate limited (5/hour per IP) and de-duplicated.</td></tr>
+        <tr><td><code>GET /api/v2/modules?lang=en</code></td><td>308-module catalogue (English copy when <code>lang=en</code>).</td></tr>
+      </table>
+
+      <h2>Token</h2>
+      <h3>Trading</h3>
+      <table>
+        <tr><th style="width:38%">Function</th><th>Description</th></tr>
+        <tr><td><code>buy(uint256 minOut) payable</code></td><td>Buy with BNB</td></tr>
+        <tr><td><code>buyWithToken(uint256 qIn,uint256 minOut)</code></td><td>Buy with ERC20 quote</td></tr>
+        <tr><td><code>sell(uint256 tokensIn,uint256 minQuote)</code></td><td>Sell; reverts after graduation ("grad")</td></tr>
+        <tr><td><code>liquidate()</code></td><td><b>V2.1</b>: anyone can call; swaps accrued transfer-tax tokens to BNB via the main pool, takes 0.3% platform fee, feeds reward pools (slippage-protected)</td></tr>
+        <tr><td><code>quoteBuy(uint256 qIn)</code></td><td>Quote incl. 1% fee</td></tr>
+      </table>
+
+      <h3>State</h3>
+      <table>
+        <tr><th style="width:38%">Function</th><th>Description</th></tr>
+        <tr><td><code>price()</code></td><td>Price in wei per token</td></tr>
+        <tr><td><code>realQuote()</code> / <code>sold()</code></td><td>Raised / sold</td></tr>
+        <tr><td><code>graduated()</code></td><td>Graduation status</td></tr>
+        <tr><td><code>quote()</code></td><td>Quote token</td></tr>
+        <tr><td><code>SALE</code> / <code>TOTAL</code> / <code>GRAD_QUOTE</code></td><td>800M / 1B / 15 BNB</td></tr>
+      </table>
+
+      <h3>Events</h3>
+      <pre>event Buy(address indexed buyer, uint256 qIn, uint256 out, uint256 price);
+event Sell(address indexed seller, uint256 inQ, uint256 out);
+event Graduated(address pair, uint256 q, uint256 t);</pre>
+
+      <h2>Example (ethers v6)</h2>
+      <pre>import { JsonRpcProvider, Contract, formatEther } from "ethers";
+
+const provider = new JsonRpcProvider("https://bsc-dataseed.bnbchain.org", 56);
+const token = new Contract(tokenAddress, [
+  "function price() view returns (uint256)",
+  "function realQuote() view returns (uint256)"
+], provider);
+
+console.log(formatEther(await token.price()));</pre>
+
+      <div class="note">All reads are free; writes need the user's signature. Contracts are unaudited — evaluate risk yourself.</div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  const saved = localStorage.getItem("1meme.lang") || "zh-CN";
+  const lang = saved === "zh-CN" ? "zh-CN" : "en";
+  document.documentElement.lang = lang;
+  document.querySelectorAll(".lang-switch button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.lang === lang);
+    b.onclick = function(){
+      localStorage.setItem("1meme.lang", b.dataset.lang);
+      document.documentElement.lang = b.dataset.lang;
+      document.querySelectorAll(".lang-switch button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    };
+  });
+})();
+</script>
+</body>
+</html>

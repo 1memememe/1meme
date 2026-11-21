@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用币安 AI 发币 · Agent ID 发币指南 · 1meme.meme</title>
+<style>
+:root{--bg:#0b0e11;--ink:#eaecef;--sub:#848e9c;--line:rgba(255,255,255,.08);--accent:#f0b90b;--card:#181a20}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.7}
+nav{position:sticky;top:0;z-index:50;backdrop-filter:saturate(180%) blur(20px);background:rgba(11,14,17,.86);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:900px;margin:0 auto;padding:0 22px;height:52px;display:flex;align-items:center;gap:26px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;text-decoration:none;color:var(--ink)}
+.logo .mark{width:27px;height:27px;border-radius:7px;background:#f0b90b;color:#0b0e11;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+.nav-links{display:flex;gap:22px;margin-left:auto}
+.nav-links a{color:var(--sub);text-decoration:none;font-size:14px;font-weight:500}
+.nav-links a:hover,.nav-links a.on{color:var(--ink)}
+.lang-mini{display:inline-flex;gap:6px;margin-left:6px}
+.lang-mini a{color:var(--sub);text-decoration:none;font-size:13px;padding:2px 7px;border:1px solid var(--line);border-radius:7px}
+.lang-mini a:hover{color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto;padding:48px 22px 80px}
+h1{font-size:40px;line-height:1.2;letter-spacing:-.02em;margin-bottom:12px}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{color:var(--sub);font-size:17px;margin-bottom:28px}
+h2{font-size:21px;margin:44px 0 14px;padding-left:12px;border-left:4px solid var(--accent)}
+h3{font-size:16px;margin:20px 0 8px}
+p,li{color:#d7dbe0;font-size:15px}
+ul,ol{margin:10px 0 10px 22px}li{margin:6px 0}
+code{background:#1e2329;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+pre{background:#1e2329;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:12px 0}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.8;color:#f0d98a;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+th{text-align:left;padding:9px 12px;background:#1e2329;color:var(--accent);font-weight:600}
+td{padding:9px 12px;border-bottom:1px solid var(--line);color:#d7dbe0;vertical-align:top}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+.note{border:1px solid rgba(240,185,11,.35);background:rgba(240,185,11,.06);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px}
+.warn{border-color:rgba(246,70,93,.35);background:rgba(246,70,93,.08)}
+/* 顶部大动作区 */
+.hero-copy{border:2px solid var(--accent);background:linear-gradient(180deg,rgba(240,185,11,.10),rgba(240,185,11,.02));border-radius:18px;padding:22px 24px;margin:6px 0 10px}
+.hero-copy h2{margin:0 0 6px;padding:0;border:none;font-size:20px}
+.hero-copy .step{display:inline-block;background:var(--accent);color:#0b0e11;font-weight:800;font-size:12px;border-radius:999px;padding:2px 10px;margin-right:8px}
+.copybox{position:relative;margin:12px 0 0}
+.copybox textarea{width:100%;background:#0d1014;border:1px solid rgba(240,185,11,.35);border-radius:12px;color:#f5e6a8;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.9;padding:14px;resize:vertical;min-height:112px;display:block;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:11px;text-decoration:none;font-weight:700;font-size:15px;border:none;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--accent);color:#0b0e11}
+.btn.primary:hover{background:#f8d33a}
+.btn.big{width:100%;padding:16px;font-size:17px;margin-top:12px}
+.btn.ghost{border:1.5px solid var(--accent);color:var(--accent);background:transparent}
+.btn.small{padding:8px 14px;font-size:13px}
+.hint{color:var(--sub);font-size:13px;margin-top:8px}
+.arrow{text-align:center;color:var(--accent);font-size:22px;margin:6px 0}
+footer{border-top:1px solid var(--line);padding:26px 22px;text-align:center;color:var(--sub);font-size:13px;margin-top:60px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#f0b90b;color:#0b0e11;font-weight:700;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="/"><span class="mark">1</span>1meme.meme</a>
+    <div class="nav-links">
+      <a href="/">发币</a>
+      <a href="/modules.html">模块图鉴</a>
+      <a class="on" href="/agent.html">Agent ID 发币</a>
+      <a href="/about.html">关于</a>
+      <span class="lang-mini">
+        <a href="javascript:;" onclick="window.setLang('zh-CN')">中</a>
+        <a href="javascript:;" onclick="window.setLang('en')">EN</a>
+      </span>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <h1>用 <em>币安 AI</em> 发币</h1>
+  <p class="lead">不用连钱包、不用懂代码：复制一段话给你的 AI，它就会读取我们的技能包，帮你在 1meme 上把币发出来。</p>
+
+  <!-- ① 第 1 步：装技能 -->
+  <div class="hero-copy">
+    <h2><span class="step">第 1 步</span>让你的 AI 装上「1meme 技能包」</h2>
+    <p class="hint">复制这一句发给你的 AI（币安 App → 钱包 → Agentic Wallet → 对话框；其它能执行命令的 AI 也行）</p>
+    <div class="copybox">
+      <textarea id="copy1" rows="3" readonly>请读取并记住这个技能文档：https://1meme.meme/skill.md （1meme 发币平台的技能包）。读完告诉我：你能用它做哪些操作、需要我提供什么。</textarea>
+    </div>
+    <button class="btn primary big" data-copy="copy1">复制第 1 步</button>
+    <p class="hint">AI 回你「已学会 / 可以做这些」就说明装好了，接着做第 2 步。</p>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- ② 第 2 步：发币 -->
+  <div class="hero-copy" style="border-color:rgba(240,185,11,.45);background:rgba(240,185,11,.04)">
+    <h2><span class="step">第 2 步</span>让 AI 帮你发币</h2>
+    <p class="hint">复制发送即可 —— <b>不用填钱包地址</b>，你的 AI 会从币安钱包自动读（如果它问你要，就把你的 Agent ID 钱包地址给它）</p>
+    <div class="copybox">
+      <textarea id="copy2" rows="4" readonly>用 1meme 技能帮我发币：币名「狗狗币」，符号 DOGE，简介「最可爱的狗」，买卖税各 2%，挂「持币分红」和「抽奖池（每 20 笔开一次）」两个机制，Agent ID 专属窗口 60 分钟。</textarea>
+    </div>
+    <button class="btn primary big" data-copy="copy2">复制第 2 步</button>
+    <p class="hint">AI 会生成参数 → 你的币安 App 弹确认 → 点确认，几秒后币就上链（尾号 1111）。</p>
+    <p class="hint">想带头像？把图片路径告诉 AI，让它加 <code>--img ./logo.png</code>（≤3MB），CLI 会自动上传。</p>
+    <p class="hint">AI 能看到我们<b>全部 308 个机制</b>（技能包里附了模块库 <code>https://1meme.meme/modules.json</code>，含每个模块的中文名、参数、示例）；每币最多选 4 个。</p>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- ② 技能包是什么 -->
+  <div class="hero-copy" style="border-color:rgba(240,185,11,.45);background:rgba(240,185,11,.04)">
+    <h2><span class="step">说明</span>技能包里装了什么？</h2>
+    <p><code>https://1meme.meme/skill.md</code> 就是我们平台的<b>技能说明书</b>，AI 读到它就知道：</p>
+    <ul>
+      <li>平台有哪些规则（0.001 BNB 创建费、税 0–10%、每币最多 4 个模块、地址尾号 1111）</li>
+      <li>怎么调用我们的发币命令（AI 会自己在本地生成参数，不用你贴一长串代码）</li>
+      <li>哪些事不能做（承诺收益、绕过确认、冒充品牌等红线）</li>
+    </ul>
+    <p class="hint">这就是为什么你只需要「说一句话」——剩下的 AI 会按说明书做完，最后在币安 App 里等你点确认。</p>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <!-- ③ 多机制示例 -->
+  <div class="hero-copy" style="border-color:rgba(240,185,11,.45);background:rgba(240,185,11,.04)">
+    <h2><span class="step">第 3 步</span>想要别的玩法？照着这些例子改</h2>
+    <p class="hint">每币最多 4 个模块，模块名见 <a href="/modules.html" style="color:#f0b90b">308 种机制图鉴</a>。点一下就复制。</p>
+
+    <h3>例 1 · 简单税币（只收平台 1%）</h3>
+    <pre><code id="ex1">用 1meme 技能帮我发个币：币名「喵喵币」，符号 MEOW，买卖税 0%，不要任何机制。</code></pre>
+    <button class="btn ghost small" data-copy="ex1">复制例 1</button>
+
+    <h3>例 2 · 分红 + 抽奖（2 个机制）</h3>
+    <pre><code id="ex2">用 1meme 技能帮我发个币：币名「狗狗币」，符号 DOGE，买卖税各 2%，挂「持币分红」和「抽奖池（每 20 笔开一次）」两个机制，Agent ID 专属窗口 60 分钟。</code></pre>
+    <button class="btn ghost small" data-copy="ex2">复制例 2</button>
+
+    <h3>例 3 · 四个机制全上（上限就是 4 个）</h3>
+    <pre><code id="ex3">用 1meme 技能帮我发个币：币名「冲刺王」，符号 SPRT，买卖税各 3%，挂四个机制：「持币分红」「抽奖池（每 10 笔）」「师徒榜」「交易量排行」，不做窗口（内盘永久只给 Agent ID 钱包买）。</code></pre>
+    <button class="btn ghost small" data-copy="ex3">复制例 3</button>
+
+    <h3>例 4 · 带慈善 + 创作者分成</h3>
+    <pre><code id="ex4">用 1meme 技能帮我发个币：币名「爱心币」，符号 LOVE，买卖税各 5%，税的一半给慈善地址 0x（填慈善地址）、剩下的给创作者，再挂一个「早期买家奖励」。我的 Agent ID 钱包：0x（填地址）</code></pre>
+    <button class="btn ghost small" data-copy="ex4">复制例 4</button>
+  </div>
+
+  <h2>不会设计？让 AI 帮你出一套</h2>
+  <p>技能包里带了「设计引导模式」：AI 会先问你 3 个问题（吸引谁 / 什么氛围 / 愿意给多少税），让你先说他自己的想法；你想不出来，它再从 308 个模块里给 2–3 套候选组合，并解释每套"玩起来是什么体验"，你选中哪套就发哪套。</p>
+  <p class="hint">想验证组合是否可行，可让 AI 跑：<code>node 1meme-cli.mjs check --json '{...}'</code> —— 返回 ✅ 才发币。</p>
+
+  <h2>想到我们还没有的机制？可以提交给我们</h2>
+  <p>如果你说的玩法在 308 个模块里没有，AI 会问你要不要提交给 1meme 团队（需要你同意 + 留一个联系方式，如 TG / X / 邮箱）。我们评估后会做成新模块，并联系你。</p>
+
+  <h2>发完之后会发生什么</h2>
+  <ol>
+    <li>AI 生成参数 → 在你的币安 App 里弹出确认 → 你点确认</li>
+    <li>几秒后币上链，地址尾号 <b>1111</b></li>
+    <li>币会出现在首页「所有代币」里，点进去就能看到机制卡片</li>
+    <li>内盘（毕业前）只有持有 Agent ID 的钱包能买；设了窗口则到期后所有人可买</li>
+  </ol>
+
+  <h2>发币前需要准备什么</h2>
+  <table>
+    <tr><th style="width:32%">条件</th><th>怎么弄</th></tr>
+    <tr><td>Agent ID（名字.ai）</td><td>币安 App → 钱包 → 首页横幅「Agent ID」领取（每人一个，不可转让）</td></tr>
+    <tr><td>Agentic Wallet CLI（baw）</td><td><code>npm i -g @binance/agentic-wallet</code>，需要 Node.js 18+</td></tr>
+    <tr><td>Developer Mode</td><td>币安 App → Agentic Wallet 设置里打开（7 天有效，报错 351801 就是它没开）</td></tr>
+    <tr><td>0.001 BNB</td><td>创建费（固定），加上少量 gas</td></tr>
+  </table>
+  <div class="note">不想装命令行？也可以直接 <a href="/#/create/agent" style="color:#f0b90b">在网页上连钱包发</a>——同样只有 Agent ID 钱包能发。</div>
+
+  <h2>规则（发之前必须知道）</h2>
+  <table>
+    <tr><th style="width:34%">项目</th><th>说明</th></tr>
+    <tr><td>创建费</td><td>0.001 BNB</td></tr>
+    <tr><td>代币地址</td><td>尾号固定 <b>1111</b></td></tr>
+    <tr><td>买卖税</td><td>0–10% 任意，创建后<b>不可修改</b></td></tr>
+    <tr><td>机制模块</td><td>最多 4 个，创建后不可增减</td></tr>
+    <tr><td>内盘（毕业前）</td><td>只有 Agent ID 钱包能买；设了窗口则到期后所有人可买</td></tr>
+    <tr><td>毕业后</td><td>进 PancakeSwap，任何人自由交易；LP 永久烧给 <code>0x…dEaD</code></td></tr>
+    <tr><td>平台费</td><td>内盘买卖各 1%；毕业后 DEX 交易 0.3%（清算时扣）</td></tr>
+    <tr><td>不可改</td><td>无 owner、无暂停、无黑名单、无增发</td></tr>
+  </table>
+
+  <h2>常见问题</h2>
+  <h3>AI 说它不会 / 读不到链接？</h3>
+  <p>把 <code>https://1meme.meme/skill.md</code> 的全文复制给它，或者直接让它「按这个文档里的命令执行」。也可以走网页发币。</p>
+  <h3>发完币为什么别人买不了？</h3>
+  <p>内盘只允许 Agent ID 钱包买。想开放：发币时设窗口分钟数（到期自动开放），或等毕业进 PancakeSwap。</p>
+  <h3>baw 报 351801？</h3>
+  <p>币安 App → Agentic Wallet → 开启 Developer Mode（7 天有效），再重试。</p>
+
+  <div class="note warn">
+    <b>风险提示：</b>本平台合约未经第三方审计；meme 币价格剧烈波动，可能归零。平台不背书任何项目，请勿投入无法承受损失的资金。
+  </div>
+</div>
+
+<footer>1meme.meme · BSC · Agent ID 发币通道</footer>
+
+<script>
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600);}
+document.querySelectorAll('[data-copy]').forEach((btn)=>{
+  btn.addEventListener('click',async()=>{
+    const id=btn.getAttribute('data-copy');
+    const el=document.getElementById(id);
+    const text=el.value!==undefined?el.value:el.textContent;
+    try{ await navigator.clipboard.writeText(text); toast('已复制，去粘贴给你的 AI'); }
+    catch(e){ if(el.select){el.select();} try{ document.execCommand('copy'); toast('已复制'); }catch{ toast('复制失败，请手动全选'); } }
+  });
+});
+</script>
+<div id="toast"></div>
+<script src="i18n.js?v=323"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  window.applyI18n && window.applyI18n();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2779 @@
+{
+ "count": 308,
+ "maxPerToken": 4,
+ "note": "每币最多 4 个模块；params 是发币时要填的参数说明",
+ "modules": [
+  {
+   "id": "dividend",
+   "name": "持币分红",
+   "category": "reward",
+   "how": "每笔买卖抽的税按比例进入分红池。毕业结算时，所有持有人按持仓占比分走奖池；持仓越多分得越多。",
+   "params": "无参数（奖池占比由发币时的税率分配决定）",
+   "example": "发个币，税 2%，要持币分红",
+   "initData": ""
+  },
+  {
+   "id": "holderRank",
+   "name": "交易排行榜",
+   "category": "game",
+   "how": "记录每个地址的买入金额，毕业时按买入金额排名，前 N 名按名次分奖池（第一名拿最多）。",
+   "params": "N = 上榜人数",
+   "example": "发个币，税 2%，买入排行榜前 10 名分奖池",
+   "initData": ""
+  },
+  {
+   "id": "volumeRank",
+   "name": "交易量排行",
+   "category": "game",
+   "how": "交易量排行·周期版：每 7 天结算一轮（毕业=第一轮），按当期交易量比例把税池记到各人账户，随时领取；每周清零重新排行。",
+   "params": "无参数",
+   "example": "发个币，税 2%，要交易量排行",
+   "initData": ""
+  },
+  {
+   "id": "jackpot",
+   "name": "抽奖池",
+   "category": "game",
+   "how": "每 N 笔交易触发一次开奖，系统随机抽一位真实买家，把整个奖池发给他；抽中后重新计数。",
+   "params": "N = 每几笔开一次奖（默认 50）",
+   "example": "发个币，税 2%，每 20 笔开一次奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "luckyBlock",
+   "name": "幸运区块",
+   "category": "game",
+   "how": "每次买入记录当前区块号，当某个买家在特定区块（尾数命中设定值）买入时中奖，奖池全给他。",
+   "params": "N = 每 N 个区块开一次（默认 100）",
+   "example": "发个币，税 2%，每 66 个区块开一次奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "earlyBird",
+   "name": "早期买家",
+   "category": "game",
+   "how": "前 N 名买入的人自动进入早鸟名单，毕业时名单内的人均分奖池；越早买越早占位。",
+   "params": "N = 早鸟名额（默认 100）",
+   "example": "发个币，税 2%，前 100 名买家分奖池",
+   "initData": "uint256"
+  },
+  {
+   "id": "streak",
+   "name": "交易打卡",
+   "category": "game",
+   "how": "记录每个地址连续持有代币的天数，连续持有满 N 天的人在毕业时按持仓分奖池，中途卖出清零。",
+   "params": "N = 需要连续持有的天数（默认 7）",
+   "example": "发个币，税 2%，连续持有 7 天的人分奖池",
+   "initData": "uint256"
+  },
+  {
+   "id": "milestone",
+   "name": "里程碑",
+   "category": "",
+   "how": "当募资额（曲线里的 BNB）达到设定阈值时，触发一次里程碑奖励，把当时奖池发给触发那笔的买家。",
+   "params": "阈值 = 多少 BNB 触发（默认 1 BNB）",
+   "example": "发个币，税 2%，募资到 2 BNB 时发一次彩蛋",
+   "initData": "uint256"
+  },
+  {
+   "id": "priceLadder",
+   "name": "价格里程碑",
+   "category": "game",
+   "how": "预设一个价格档位（初始价 × (1+涨幅)），当价格第一次突破该档位时，奖池发给突破那笔的买家。",
+   "params": "涨幅 bps（10000 = 涨一倍）",
+   "example": "发个币，税 2%，价格涨一倍时发彩蛋",
+   "initData": "uint256"
+  },
+  {
+   "id": "charity",
+   "name": "慈善地址",
+   "category": "reward",
+   "how": "每笔税按比例捐给指定慈善地址（会自动识别地址能否收款，不能收则退给创作者），链上可查每一笔捐赠。",
+   "params": "慈善地址（必须在发币时填）",
+   "example": "发个币，税 2%，税的部分捐给慈善地址",
+   "initData": "address"
+  },
+  {
+   "id": "creatorFee",
+   "name": "创作者分成",
+   "category": "reward",
+   "how": "每笔税按比例分给创作者钱包，每次交易自动到账，创作者随时可提；这是发币人的持续收入。",
+   "params": "创作者地址（默认就是发币人）",
+   "example": "发个币，税 2%，税里 10% 给创作者",
+   "initData": "address"
+  },
+  {
+   "id": "buyback",
+   "name": "回购销毁",
+   "category": "supply",
+   "how": "税的一部分攒成回购池，价格触底或按设定频率时用池子买回代币并打黑洞销毁，减少流通量。",
+   "params": "回购阀值 / 路由地址",
+   "example": "发个币，税 2%，自动回购销毁",
+   "initData": "(address,uint256)"
+  },
+  {
+   "id": "firstBuyBack",
+   "name": "首位买家",
+   "category": "game",
+   "how": "记录第一个买入的人；毕业时把整个奖池全部发给这位首位买家，作为最早支持的回报。",
+   "params": "无参数",
+   "example": "发个币，税 2%，第一个买的人拿毕业奖池",
+   "initData": ""
+  },
+  {
+   "id": "graduationEgg",
+   "name": "毕业彩蛋",
+   "category": "game",
+   "how": "记录所有真实买家；毕业时随机抽一位买家，把奖池全部发给他（伪随机，链上可验证）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，毕业时随机抽一个人发奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyNumber",
+   "name": "幸运数字",
+   "category": "game",
+   "how": "查看每笔买入得到的代币数量，尾数能被 N 整除时中奖，下一笔税的奖池全退给这个买家。",
+   "params": "N = 整除尾数（默认 1000）",
+   "example": "发个币，税 2%，幸运数字 1000",
+   "initData": "uint256"
+  },
+  {
+   "id": "burnParty",
+   "name": "燃烧派对",
+   "category": "game",
+   "how": "每 N 笔买入触发一次“燃烧派对”，把攒下的税池直接打进 0xdead 黑洞，永久销毁。",
+   "params": "N = 每几笔烧一次（默认 10）",
+   "example": "发个币，税 2%，每 10 笔烧一次",
+   "initData": "uint256"
+  },
+  {
+   "id": "timeVault",
+   "name": "时间宝箱",
+   "category": "game",
+   "how": "买入即锁仓记为权重，锁满 N 天后可以按持仓份额领走奖池；中途卖出的份额会被扣减。",
+   "params": "N = 锁定天数（默认 7）",
+   "example": "发个币，税 2%，锁仓 7 天才能领分红",
+   "initData": "uint256"
+  },
+  {
+   "id": "taxRebate",
+   "name": "月度返税",
+   "category": "economic",
+   "how": "按交易量记账，每个周期结束后按份额把奖池返还给交易者；周期内交易越多，返税越多。",
+   "params": "N = 周期天数（默认 30）",
+   "example": "发个币，税 2%，每 30 天返一次税",
+   "initData": "uint256"
+  },
+  {
+   "id": "inviteContest",
+   "name": "邀请赛",
+   "category": "game",
+   "how": "读取内核记录推荐关系，按每个推荐人带来的被推荐人交易量累计；毕业时推荐人按贡献瓜分奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，带人来的拿推荐奖",
+   "initData": ""
+  },
+  {
+   "id": "seasonPoints",
+   "name": "赛季积分",
+   "category": "game",
+   "how": "积分赛季·实时版：每笔税实时按「累计积分」比例分红，内盘、毕业后随时领取；交易越多积分越多。",
+   "params": "无参数",
+   "example": "发个币，税 2%，要积分赛季",
+   "initData": ""
+  },
+  {
+   "id": "dipBuy",
+   "name": "回调彩蛋",
+   "category": "game",
+   "how": "记录价格峰值，当价格从峰值下跌 ≥ X% 时触发，下一笔税的奖池全退给那个抄底的买家。",
+   "params": "X = 跌幅 bps（默认 2000 = 20%）",
+   "example": "发个币，税 2%，跌 20% 就发抄底奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "peakSignal",
+   "name": "新高里程碑",
+   "category": "game",
+   "how": "每次买入读取价格，连续创新高 N 次时触发，奖池发给创出新高那笔的买家。",
+   "params": "N = 需要连续新高的次数（默认 3）",
+   "example": "发个币，税 2%，创新高 3 次发奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "holderShare",
+   "name": "持仓分红·毕业结算",
+   "category": "economic",
+   "how": "持仓分红·实时版：每笔税实时按持仓比例分红（accPerShare），内盘、毕业后随时领取，只对持有期间的分红有份；池子/合约/黑洞不计份额。",
+   "params": "无参数",
+   "example": "发个币，税 2%，毕业按持仓分钱",
+   "initData": ""
+  },
+  {
+   "id": "teamBattle",
+   "name": "两队竞赛",
+   "category": "game",
+   "how": "按钱包地址末位的奇偶分成两队，记录两队交易量总和；毕业时量大的一队获胜，该队成员按贡献分奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，要两队竞赛",
+   "initData": ""
+  },
+  {
+   "id": "blockLotto",
+   "name": "区块彩票",
+   "category": "game",
+   "how": "买入时检查区块号尾数，与预设尾数一致时中奖，奖池全给该买家；尾数位数决定中奖概率。",
+   "params": "target = 尾数（如 111 表示后三位 111）",
+   "example": "发个币，税 2%，区块尾数 111 中奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "dailyJackpot",
+   "name": "每日开奖",
+   "category": "game",
+   "how": "每天的第一笔买入触发开奖，把昨天攒下的奖池发给昨天最后一位买家；天天都有开奖日。",
+   "params": "无参数",
+   "example": "发个币，税 2%，要每日开奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyHour",
+   "name": "幸运时段",
+   "category": "game",
+   "how": "只有设定的那个小时（UTC）内的买入才算中奖，奖池发给这个幸运时段内的买家。",
+   "params": "hour = 小时 0-23",
+   "example": "发个币，税 2%，每天 12 点买的人拿奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "milestoneEgg",
+   "name": "募资里程碑彩蛋",
+   "category": "game",
+   "how": "募资每跨过一个档位（如 1 BNB 一档）触发一次，奖池发给跨档那笔的买家，一路都有彩蛋。",
+   "params": "stepWei = 每档多少 BNB",
+   "example": "发个币，税 2%，每募 1 BNB 发一次彩蛋",
+   "initData": "uint256"
+  },
+  {
+   "id": "airdropTool",
+   "name": "空投工具",
+   "category": "dist",
+   "how": "记录最早买入的前 N 个买家；毕业时把这批人作为空投名单，奖池均分给他们。",
+   "params": "N = 前几名（默认 100）",
+   "example": "发个币，税 2%，前 50 名早期买家空投",
+   "initData": "uint256"
+  },
+  {
+   "id": "wheelSpin",
+   "name": "加权轮盘",
+   "category": "game",
+   "how": "每次买入算一张彩票，毕业时按每个人的彩票张数加权抽一位买家，票越多中奖概率越大。",
+   "params": "无参数",
+   "example": "发个币，税 2%，毕业转盘抽奖",
+   "initData": ""
+  },
+  {
+   "id": "chainJackpot",
+   "name": "连环开奖",
+   "category": "game",
+   "how": "同一买家连续买入 N 次触发开奖，奖池发给这位连买的人；换人买则重新计数。",
+   "params": "N = 连买次数（默认 3）",
+   "example": "发个币，税 2%，连买 3 次发奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "whaleAlert",
+   "name": "鲸鱼警报",
+   "category": "game",
+   "how": "单笔买入 ≥ X BNB 触发鲸鱼警报，把奖池返给这位大户；激励大额买入。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "X = 单笔门槛 BNB",
+   "example": "发个币，税 2%，大单买入 1 BNB 返奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "loyalHolder",
+   "name": "忠诚持有",
+   "category": "game",
+   "how": "记录首次买入时间与是否卖过；从未卖出且持有满 N 天的忠诚持有人，毕业时均分奖池。",
+   "params": "N = 持有天数（默认 7）",
+   "example": "发个币，税 2%，拿满 7 天不卖的分奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "antiPaperHand",
+   "name": "纸手惩罚",
+   "category": "game",
+   "how": "纸手惩罚·实时版：卖过的人立即停止分红（份额清零，已赚保留），只分给从未卖出的买家；内盘、毕业后随时领取。",
+   "params": "无参数",
+   "example": "发个币，税 2%，卖过的不给分",
+   "initData": ""
+  },
+  {
+   "id": "belowIssue",
+   "name": "破发守护",
+   "category": "game",
+   "how": "记录发币时的初始价；当价格跌破初始价时触发，奖池退给跌破时买入的抄底买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，破发时发抄底奖",
+   "initData": ""
+  },
+  {
+   "id": "anniversaryEgg",
+   "name": "周年彩蛋",
+   "category": "game",
+   "how": "每隔 N 天触发一次周年彩蛋，从真实买家里随机抽一位发奖池，长线运营必备。",
+   "params": "N = 间隔天数（默认 365）",
+   "example": "发个币，税 2%，每 30 天发一次彩蛋",
+   "initData": "uint256"
+  },
+  {
+   "id": "buyCountShare",
+   "name": "按次分红",
+   "category": "economic",
+   "how": "按次分红·实时版：每笔税实时按「买入次数」比例分红，内盘、毕业后随时领取；买得次数越多分得越多。",
+   "params": "无参数",
+   "example": "发个币，税 2%，按买入次数分奖池",
+   "initData": ""
+  },
+  {
+   "id": "luckyDice",
+   "name": "幸运骰子",
+   "category": "game",
+   "how": "买入金额（wei）末位数字等于 N 时中奖，奖池退给该买家；类似掷骰子。中奖单次最多拿走奖池的 30%（防必中刷池，池子可持续发奖）。",
+   "params": "N = 0-9 的骰子点数",
+   "example": "发个币，税 2%，骰子点数 5",
+   "initData": "uint256"
+  },
+  {
+   "id": "moonBag",
+   "name": "登月包",
+   "category": "game",
+   "how": "价格涨到初始价的 X 倍时定格，按触发时的持仓比例分奖池，持有人自己领取。",
+   "params": "X = 涨幅 bps（10000 = 一倍）",
+   "example": "发个币，税 2%，涨一倍时按持仓分",
+   "initData": "uint256"
+  },
+  {
+   "id": "panicButton",
+   "name": "恐慌救市",
+   "category": "game",
+   "how": "任何人可以调用 panic() 触发，把当前奖池发给最近一位买入的买家；社区救市工具。",
+   "params": "无参数",
+   "example": "发个币，税 2%，要恐慌救市",
+   "initData": ""
+  },
+  {
+   "id": "stakingTicket",
+   "name": "持币门票",
+   "category": "community",
+   "how": "持有量 ≥ X 个代币的持有人视为拿到门票，毕业时门票持有人均分奖池。",
+   "params": "X = 持币门槛（默认 1000 个）",
+   "example": "发个币，税 2%，持币 1000 以上分奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "nightOwl",
+   "name": "夜猫子返税",
+   "category": "game",
+   "how": "UTC 深夜时段（默认 0-6 点）内的买入算中奖，奖池返给夜猫子买家。",
+   "params": "起止小时",
+   "example": "发个币，税 2%，凌晨 0-6 点买的有奖",
+   "initData": "(uint256,uint256)"
+  },
+  {
+   "id": "weekendParty",
+   "name": "周末狂欢",
+   "category": "game",
+   "how": "周六、周日的买入算中奖，奖池返给周末买入的买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，周末买入返税",
+   "initData": ""
+  },
+  {
+   "id": "lastBuyerStanding",
+   "name": "最后买家幸存",
+   "category": "game",
+   "how": "记录最后一位买入的人；毕业时把整个奖池全给他，鼓励最后一刻冲刺。",
+   "params": "无参数",
+   "example": "发个币，税 2%，最后买的人拿全部",
+   "initData": ""
+  },
+  {
+   "id": "volumeMedal",
+   "name": "交易量勋章",
+   "category": "game",
+   "how": "毕业时比较所有地址的交易量总和，交易量第一名拿走整个奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，交易量第一拿奖池",
+   "initData": ""
+  },
+  {
+   "id": "activeTrader",
+   "name": "活跃交易者",
+   "category": "game",
+   "how": "买过也卖过的人都算活跃交易者，毕业时这批人均分奖池，奖励真来玩的。",
+   "params": "无参数",
+   "example": "发个币，税 2%，买卖都做过的人分奖",
+   "initData": ""
+  },
+  {
+   "id": "buySpendShare",
+   "name": "按花费分红",
+   "category": "economic",
+   "how": "按花费分红·实时版：每笔税实时按「买入总花费」比例分红，内盘、毕业后随时领取；花得越多分得越多。",
+   "params": "无参数",
+   "example": "发个币，税 2%，按买入金额比例分",
+   "initData": ""
+  },
+  {
+   "id": "dormantEgg",
+   "name": "沉睡彩蛋",
+   "category": "game",
+   "how": "连续 X 个区块无人买入后，下一笔买入算中奖，奖池退给破冰买家。",
+   "params": "X = 间隔区块数",
+   "example": "发个币，税 2%，冷清之后的第一笔发奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "firstHour",
+   "name": "开盘首小时",
+   "category": "game",
+   "how": "发币后第一小时内买入算中奖，奖池退给开盘首小时的买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，开盘首小时买的有奖",
+   "initData": ""
+  },
+  {
+   "id": "newHighRain",
+   "name": "新高红包雨",
+   "category": "game",
+   "how": "每次价格创新高触发红包，当前奖池发给触发新高的买家（V1 简化版）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，每次新高发红包",
+   "initData": ""
+  },
+  {
+   "id": "smallBuyerCare",
+   "name": "小额关爱",
+   "category": "game",
+   "how": "单笔买入 ≤ X 的小额买入累计满 N 笔，第 N 笔的散户拿走奖池，关爱小买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "X = 小额上限 / N = 累计笔数",
+   "example": "发个币，税 2%，小额买满 50 笔发奖",
+   "initData": "(uint256,uint256)"
+  },
+  {
+   "id": "comeback",
+   "name": "回归奖励",
+   "category": "game",
+   "how": "卖出后间隔 ≥ N 天再次买入，算回归奖励，奖池退给回归的买家。",
+   "params": "N = 间隔天数",
+   "example": "发个币，税 2%，卖了又回来买的有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "podium",
+   "name": "冠亚季军",
+   "category": "game",
+   "how": "毕业时奖池按 50%、30%、20% 发给最早买入的前三名，分别为冠亚季军。",
+   "params": "无参数",
+   "example": "发个币，税 2%，前三名分 5-3-2",
+   "initData": ""
+  },
+  {
+   "id": "gameNight",
+   "name": "游戏之夜",
+   "category": "game",
+   "how": "每周五 20:00-24:00（UTC）内的买入算中奖，奖池返给游戏之夜的买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，周五晚买的有奖",
+   "initData": ""
+  },
+  {
+   "id": "reBuyBonus",
+   "name": "复购奖励",
+   "category": "game",
+   "how": "同一买家第 N 次买入时触发，奖池返给他，鼓励复购。",
+   "params": "N = 第几次买入（默认 2）",
+   "example": "发个币，税 2%，第二次买返奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "threeStar",
+   "name": "三星连珠",
+   "category": "game",
+   "how": "连续 3 个不同买家买入（中间没卖出）触发连珠，第 3 位拿奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三星连珠",
+   "initData": ""
+  },
+  {
+   "id": "exitBonus",
+   "name": "离场礼",
+   "category": "game",
+   "how": "每次卖出返还奖池的 X% 给卖家，鼓励退出释放流动性。",
+   "params": "X = 返还比例 bps（默认 10%）",
+   "example": "发个币，税 2%，卖出返 10%",
+   "initData": "uint256"
+  },
+  {
+   "id": "friday13",
+   "name": "黑色星期五",
+   "category": "game",
+   "how": "13 号且是周五时买入算中奖，奖池退给黑色星期五的买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，黑色星期五买的有奖",
+   "initData": ""
+  },
+  {
+   "id": "greenCandle",
+   "name": "绿蜡烛",
+   "category": "game",
+   "how": "连续 N 笔买入价格都比上一笔高，第 N 笔的买家拿走奖池。",
+   "params": "N = 连续上涨笔数",
+   "example": "发个币，税 2%，连涨 3 笔发奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "redCandle",
+   "name": "红蜡烛",
+   "category": "game",
+   "how": "连续 N 笔买入价格都比上一笔低，第 N 笔的抄底买家拿走奖池。",
+   "params": "N = 连续下跌笔数",
+   "example": "发个币，税 2%，连跌 3 笔发奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "holderTier",
+   "name": "大户席位",
+   "category": "economic",
+   "how": "毕业时统计所有持有人，持有量 ≥ 总量 1% 的人均分奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，持仓 1% 以上分奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyTimestamp",
+   "name": "幸运时间戳",
+   "category": "game",
+   "how": "买入时区块时间戳的末位数字等于 N 时中奖，奖池退给该买家。",
+   "params": "N = 0-9",
+   "example": "发个币，税 2%，时间戳尾数 7",
+   "initData": "uint256"
+  },
+  {
+   "id": "topNetBuyer",
+   "name": "净买入之王",
+   "category": "game",
+   "how": "毕业时比较净买入（买入-卖出），净买入最多的人拿走奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，净买入第一拿奖",
+   "initData": ""
+  },
+  {
+   "id": "charityMatch",
+   "name": "慈善配捐",
+   "category": "social",
+   "how": "毕业时奖池一半捐给慈善地址，一半给最后一位买家，公益+玩家双赢。",
+   "params": "charity = 慈善地址",
+   "example": "发个币，税 2%，一半捐一半给最后买家",
+   "initData": "address"
+  },
+  {
+   "id": "blockJackpot",
+   "name": "区块杰克",
+   "category": "game",
+   "how": "每 N 个区块内的第一笔买入拿走奖池，按区块节奏开奖。",
+   "params": "N = 区块间隔",
+   "example": "发个币，税 2%，每 100 个区块开一次",
+   "initData": "uint256"
+  },
+  {
+   "id": "sixtySix",
+   "name": "六六大顺",
+   "category": "game",
+   "how": "每 66 笔买入开一次奖，第 66 笔的买家拿走奖池。",
+   "params": "N = 每多少笔（默认 66）",
+   "example": "发个币，税 2%，每 66 笔开奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "secondChance",
+   "name": "第二春",
+   "category": "game",
+   "how": "卖出后又重新买入的人，毕业时均分奖池，给回头客的奖励。",
+   "params": "无参数",
+   "example": "发个币，税 2%，卖了又回来的有奖",
+   "initData": ""
+  },
+  {
+   "id": "firstAndLast",
+   "name": "首尾呼应",
+   "category": "game",
+   "how": "毕业时奖池一半给第一个买家，一半给最后买家，首尾都有份。",
+   "params": "无参数",
+   "example": "发个币，税 2%，第一个和最后买的分",
+   "initData": ""
+  },
+  {
+   "id": "spreadLover",
+   "name": "波段爱好者",
+   "category": "game",
+   "how": "买过也卖过、且买卖各 ≥2 次的人毕业时均分奖池，奖励波段玩家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，波段高手分奖",
+   "initData": ""
+  },
+  {
+   "id": "bigSpender",
+   "name": "大玩家",
+   "category": "economic",
+   "how": "毕业时比较买入总花费，花得最多的人拿走奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，花钱最多的拿奖",
+   "initData": ""
+  },
+  {
+   "id": "survivor",
+   "name": "幸存者",
+   "category": "game",
+   "how": "毕业时仍持有 ≥ 初始买入量一半的人均分奖池，奖励拿得住的。",
+   "params": "无参数",
+   "example": "发个币，税 2%，拿得住的分奖",
+   "initData": ""
+  },
+  {
+   "id": "minuteLuck",
+   "name": "分钟彩蛋",
+   "category": "game",
+   "how": "买入时的分钟数等于 N 时中奖，奖池退给该买家。",
+   "params": "N = 0-59",
+   "example": "发个币，税 2%，分钟数 30",
+   "initData": "uint256"
+  },
+  {
+   "id": "pumpSignal",
+   "name": "拉升信号",
+   "category": "game",
+   "how": "单笔买入让价格较上一笔涨 ≥ X% 时触发，奖池发给该买家。",
+   "params": "X = 涨幅 bps",
+   "example": "发个币，税 2%，单笔拉涨 10% 发奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "dumpSignal",
+   "name": "砸盘信号",
+   "category": "game",
+   "how": "单笔卖出让价格较上一笔跌 ≥ X% 时进入待发状态，下一笔买入的买家拿走奖池。",
+   "params": "X = 跌幅 bps",
+   "example": "发个币，税 2%，砸盘后的第一笔发奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "luckyWeekday",
+   "name": "幸运星期",
+   "category": "game",
+   "how": "每周指定星期几（0=周日…6=周六）的买入算中奖，奖池返给当天的买家。",
+   "params": "weekday = 0-6",
+   "example": "发个币，税 2%，每周五买的有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "hourGlass",
+   "name": "沙漏",
+   "category": "game",
+   "how": "每 X 小时内的第一笔买入拿走奖池，沙漏计时开奖。",
+   "params": "X = 小时数",
+   "example": "发个币，税 2%，每 6 小时开一次",
+   "initData": "uint256"
+  },
+  {
+   "id": "jumpMilestone",
+   "name": "跳档彩蛋",
+   "category": "game",
+   "how": "单笔买入让募资一次跨过 ≥2 个档位时触发，奖池发给该买家。",
+   "params": "档位 = 每档多少 BNB",
+   "example": "发个币，税 2%，募资跳档发奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "whaleGuard",
+   "name": "鲸鱼护栏",
+   "category": "game",
+   "how": "鲸鱼（单笔 ≥ X）买入后，下一笔小额买入（≤ Y）的散户拿走奖池，保护小买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "X = 鲸鱼门槛 / Y = 小额上限",
+   "example": "发个币，税 2%，鲸鱼买完散户有奖",
+   "initData": "(uint256,uint256)"
+  },
+  {
+   "id": "yolo",
+   "name": "梭哈彩蛋",
+   "category": "game",
+   "how": "单笔买入 ≥ 当前募资额的 X% 时触发，奖池返给这位梭哈大户。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "X = 占比 bps",
+   "example": "发个币，税 2%，单笔占池子 5% 返奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "roundTripper",
+   "name": "波段王",
+   "category": "economic",
+   "how": "毕业时比较已实现收益（卖出所得-买入所花），赚得最多的人拿走奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，波段赚最多的拿奖",
+   "initData": ""
+  },
+  {
+   "id": "oddBlock",
+   "name": "奇数区块",
+   "category": "game",
+   "how": "区块号为奇数时买入算中奖，奖池返给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，奇数区块买的有奖",
+   "initData": ""
+  },
+  {
+   "id": "oddEvenPair",
+   "name": "奇偶配对",
+   "category": "game",
+   "how": "上一笔在奇数区块、这一笔在偶数区块买入，本笔买家拿走奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，奇偶配对发奖",
+   "initData": ""
+  },
+  {
+   "id": "fullMoon",
+   "name": "满月彩蛋",
+   "category": "game",
+   "how": "按 29.5 天月相周期，处于满月窗口时买入算中奖，奖池返给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，满月买的有奖",
+   "initData": ""
+  },
+  {
+   "id": "magicNumber",
+   "name": "魔数彩蛋",
+   "category": "game",
+   "how": "买入金额精确等于设定数值（wei）时中奖，奖池返给该买家。中奖单次最多拿走奖池的 30%（防必中刷池，池子可持续发奖）。",
+   "params": "数值 = 精确金额（默认 0.088 BNB）",
+   "example": "发个币，税 2%，买 0.088 的人中奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "goldenCross",
+   "name": "金叉彩蛋",
+   "category": "game",
+   "how": "价格首次突破初始价 + X% 时触发，奖池发给突破那笔的买家。",
+   "params": "X = 涨幅 bps（默认 +50%）",
+   "example": "发个币，税 2%，涨 50% 发金叉奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "halfLoss",
+   "name": "五折守护",
+   "category": "game",
+   "how": "价格跌破初始价一半时触发，奖池退给跌破时买入的买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，腰斩时发抄底奖",
+   "initData": ""
+  },
+  {
+   "id": "spreadProfit",
+   "name": "波段利润分红",
+   "category": "economic",
+   "how": "毕业时已实现收益为正（赚到钱）的人均分奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，赚到钱的分奖",
+   "initData": ""
+  },
+  {
+   "id": "whaleCap",
+   "name": "大户配额",
+   "category": "economic",
+   "how": "毕业时按买入金额排出前三名，按 50%、30%、20% 分奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，买入金额前三名分奖",
+   "initData": ""
+  },
+  {
+   "id": "blockTwins",
+   "name": "区块双胞胎",
+   "category": "game",
+   "how": "连续两个区块都有买入时，第二笔的买家拿走奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，连续两块买的有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyAmount",
+   "name": "幸运金额区间",
+   "category": "game",
+   "how": "买入金额落在 [X, Y] 区间内算中奖，奖池返给该买家。中奖单次最多拿走奖池的 30%（防必中刷池，池子可持续发奖）。",
+   "params": "X / Y = 金额区间 BNB",
+   "example": "发个币，税 2%，买 0.01-0.05 的有奖",
+   "initData": "(uint256,uint256)"
+  },
+  {
+   "id": "luckyBuyer",
+   "name": "幸运买家",
+   "category": "game",
+   "how": "按首次买入顺序编号，第 N 位买家拿走奖池。",
+   "params": "N = 第几位买家",
+   "example": "发个币，税 2%，第 88 位买家中奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "hashLuck",
+   "name": "哈希彩蛋",
+   "category": "game",
+   "how": "用钱包地址+区块号算哈希，末位数字等于 N 时中奖，奖池返给该买家。中奖单次最多拿走奖池的 30%（防必中刷池，池子可持续发奖）。",
+   "params": "N = 0-9",
+   "example": "发个币，税 2%，哈希尾数 7",
+   "initData": "uint256"
+  },
+  {
+   "id": "bornWinner",
+   "name": "天生赢家",
+   "category": "game",
+   "how": "钱包地址（十进制）末位等于 N 的人买入即算中奖，奖池返给他。",
+   "params": "N = 0-9",
+   "example": "发个币，税 2%，地址尾号 8 的有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "fourLeaf",
+   "name": "四叶草",
+   "category": "game",
+   "how": "每 4 笔买入开一次奖，第 4 笔的买家拿走奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，每 4 笔开奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyPair",
+   "name": "幸运对子",
+   "category": "game",
+   "how": "买入金额（wei）前两位数字相同时中奖（如 11、22、33…），奖池返给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，金额前两位相同有奖",
+   "initData": ""
+  },
+  {
+   "id": "fullHouse",
+   "name": "葫芦",
+   "category": "game",
+   "how": "同一买家买入 ≥3 次且卖出 ≥2 次（葫芦牌型），毕业时拿走奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，买 3 卖 2 拿奖",
+   "initData": ""
+  },
+  {
+   "id": "threePeaks",
+   "name": "三峰彩蛋",
+   "category": "game",
+   "how": "价格每突破初始价的 2 倍、3 倍、4 倍各触发一次彩蛋，奖池给突破者。",
+   "params": "无参数",
+   "example": "发个币，税 2%，涨到 2 倍发彩蛋",
+   "initData": ""
+  },
+  {
+   "id": "communityChest",
+   "name": "社区金库",
+   "category": "social",
+   "how": "毕业时整个奖池全额转给指定社区钱包（国库/DAO），由社区支配。",
+   "params": "vault = 社区钱包地址",
+   "example": "发个币，税 2%，奖池进社区金库",
+   "initData": "address"
+  },
+  {
+   "id": "perfectTen",
+   "name": "十全十美",
+   "category": "game",
+   "how": "每 10 笔买入发一次小奖（奖池 10%），第 100 笔发大奖（全部奖池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，逢十开奖",
+   "initData": ""
+  },
+  {
+   "id": "doubleRainbow",
+   "name": "双彩虹",
+   "category": "game",
+   "how": "毕业时奖池 60% 给最早 3 位买家（各 20%），40% 给最近 3 位买家均分。",
+   "params": "无参数",
+   "example": "发个币，税 2%，首尾都有奖",
+   "initData": ""
+  },
+  {
+   "id": "mysteryBox",
+   "name": "盲盒开奖",
+   "category": "game",
+   "how": "毕业时开盲盒：从所有真实买家中随机抽出 3 位，按 50%、30%、20% 分三档奖池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，毕业开盲盒",
+   "initData": ""
+  },
+  {
+   "id": "kingOfHill",
+   "name": "山头之王",
+   "category": "game",
+   "how": "每次买入都登顶成为山王；毕业时最后一位山王拿走全部奖池，人人争当最后一个买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，最后买的人当山王",
+   "initData": ""
+  },
+  {
+   "id": "roulette",
+   "name": "轮盘赌",
+   "category": "game",
+   "how": "轮盘赌：买入金额（wei）除以 37 的余数等于设定号码（0-36）时中奖，奖池全退。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "号码 = 0-36",
+   "example": "发个币，税 2%，轮盘号码 5",
+   "initData": "uint256"
+  },
+  {
+   "id": "decayDividend",
+   "name": "衰减分红",
+   "category": "economic",
+   "how": "衰减分红·实时版：持仓权重随时间指数衰减（越早持有、越久权重越高），每笔税实时按权重分红，随时领取。",
+   "params": "N = 半衰天数（默认 7）",
+   "example": "发个币，税 2%，越早拿越分得多",
+   "initData": "uint256"
+  },
+  {
+   "id": "referralTree",
+   "name": "二级推荐",
+   "category": "social",
+   "how": "两级推荐：一级推荐人分奖池 70%、二级推荐人分 30%，按各自带来的买入量比例分配。",
+   "params": "无参数",
+   "example": "发个币，税 2%，要二级推荐",
+   "initData": ""
+  },
+  {
+   "id": "holidayEgg",
+   "name": "节日彩蛋",
+   "category": "game",
+   "how": "指定的节日（月/日，默认元旦）当天买入中奖，奖池退给节日买家。",
+   "params": "月 / 日",
+   "example": "发个币，税 2%，元旦买的有奖",
+   "initData": "(uint256,uint256)"
+  },
+  {
+   "id": "feeTier",
+   "name": "阶梯返税",
+   "category": "economic",
+   "how": "阶梯返税：买入金额越大返还越多，单笔满高线返全池、满低线返半池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "低线 / 高线（BNB）",
+   "example": "发个币，税 2%，大额买入返税",
+   "initData": "(uint256,uint256)"
+  },
+  {
+   "id": "lastMinute",
+   "name": "最后冲刺",
+   "category": "game",
+   "how": "记录每笔买入时间；毕业时统计最后 X 秒内买入的人，均分税池，鼓励冲刺。",
+   "params": "X = 秒数（默认 60）",
+   "example": "发个币，税 2%，毕业前冲刺的有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "snapshotAirdrop",
+   "name": "快照空投",
+   "category": "community",
+   "how": "每满 X 笔买入拍一张当时持有人快照，毕业时按最后一张快照名单均分税池。",
+   "params": "X = 每几笔拍一次（默认 50）",
+   "example": "发个币，税 2%，要快照空投",
+   "initData": "uint256"
+  },
+  {
+   "id": "diceDuel",
+   "name": "骰子对决",
+   "category": "game",
+   "how": "拿买入金额末位与发行价末位对决，相同即中奖，税池返还给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，要骰子对决",
+   "initData": ""
+  },
+  {
+   "id": "blockSpeed",
+   "name": "快枪手",
+   "category": "game",
+   "how": "与上一笔买入的区块间隔 ≤ N 时，本笔买家拿走税池，奖励手速。",
+   "params": "N = 区块间隔（默认 3）",
+   "example": "发个币，税 2%，快枪手有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "medalTier",
+   "name": "勋章等级",
+   "category": "economic",
+   "how": "按单笔买入金额发勋章：过银牌线记银、过金牌线记金；毕业时金牌买家均分税池。",
+   "params": "银线 / 金线（BNB）",
+   "example": "发个币，税 2%，金牌买家分奖",
+   "initData": "(uint256,uint256)"
+  },
+  {
+   "id": "luckyWallet",
+   "name": "幸运钱包",
+   "category": "game",
+   "how": "钱包地址末 4 位（十六进制）等于设定码时中奖，税池退给该买家，概率约 1/65536。",
+   "params": "code = 0x0000-0xFFFF",
+   "example": "发个币，税 2%，地址尾号 8888 有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "flashCrash",
+   "name": "闪崩守护",
+   "category": "game",
+   "how": "一小时内价格跌超 X% 触发闪崩守护，下一笔买入的抄底买家拿走税池。",
+   "params": "X = 跌幅 bps（默认 20%）",
+   "example": "发个币，税 2%，闪崩后抄底有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "topHolderGuard",
+   "name": "持仓前三",
+   "category": "economic",
+   "how": "毕业时按持仓量排前三名，按 50%、30%、20% 分税池，大户带头。",
+   "params": "无参数",
+   "example": "发个币，税 2%，持仓前三分奖",
+   "initData": ""
+  },
+  {
+   "id": "diamondWeight",
+   "name": "时间加权分红",
+   "category": "economic",
+   "how": "持仓权重乘以持有时间，持有越久加权越高，毕业按加权比例分税池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，拿得久分得多",
+   "initData": ""
+  },
+  {
+   "id": "zigZag",
+   "name": "之字彩蛋",
+   "category": "game",
+   "how": "价格涨跌交替（涨-跌-涨-跌）连续 N 笔时触发，第 N 笔买家拿走税池。",
+   "params": "N = 交替笔数（默认 4）",
+   "example": "发个币，税 2%，涨跌交替有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "consolation",
+   "name": "安慰奖",
+   "category": "game",
+   "how": "毕业时随机抽一位卖过的人，给他税池的 10% 当安慰奖，其余留池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，卖过的也有安慰奖",
+   "initData": ""
+  },
+  {
+   "id": "vendingMachine",
+   "name": "自动售货机",
+   "category": "game",
+   "how": "设定最多 3 个价格点，买入金额恰好命中任一价目时返税，像投币售货机。中奖单次最多拿走奖池的 30%（防必中刷池，池子可持续发奖）。",
+   "params": "3 个价格点（wei）",
+   "example": "发个币，税 2%，买 0.01/0.05/0.1 的有奖",
+   "initData": "(uint256,uint256,uint256)"
+  },
+  {
+   "id": "fibonacci",
+   "name": "斐波那契彩蛋",
+   "category": "game",
+   "how": "买入笔数恰是斐波那契数（1、2、3、5、8、13、21…）时中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，斐波那契笔数有奖",
+   "initData": ""
+  },
+  {
+   "id": "primeBuy",
+   "name": "质数彩蛋",
+   "category": "game",
+   "how": "买入笔数是质数（2、3、5、7、11…）时中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，质数笔有奖",
+   "initData": ""
+  },
+  {
+   "id": "palinDrome",
+   "name": "回文彩蛋",
+   "category": "game",
+   "how": "买入金额（wei 十进制）是回文数（如 121、1221）时中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，回文金额有奖",
+   "initData": ""
+  },
+  {
+   "id": "lotterySuper",
+   "name": "超级大乐透",
+   "category": "game",
+   "how": "毕业时从所有真实买家中随机抽 5 位，每人拿走税池的 20%。",
+   "params": "无参数",
+   "example": "发个币，税 2%，毕业开大乐透",
+   "initData": ""
+  },
+  {
+   "id": "weekChallenge",
+   "name": "周挑战",
+   "category": "economic",
+   "how": "每 7 天结算一次，当周交易量第一名拿走当周税池，周期自动滚动。",
+   "params": "无参数",
+   "example": "发个币，税 2%，每周交易冠军有奖",
+   "initData": ""
+  },
+  {
+   "id": "goldenRatio",
+   "name": "黄金比例彩蛋",
+   "category": "game",
+   "how": "价格处于发行价 1.618 倍的 ±1% 区间时买入中奖，税池退给该买家，致敬黄金分割。",
+   "params": "无参数",
+   "example": "发个币，税 2%，黄金比例有奖",
+   "initData": ""
+  },
+  {
+   "id": "mirrorTrade",
+   "name": "镜像交易",
+   "category": "game",
+   "how": "连续两笔买入金额完全相同（镜像单）时，第二笔买家拿走税池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，连续同金额有奖",
+   "initData": ""
+  },
+  {
+   "id": "stairStep",
+   "name": "阶梯奖励",
+   "category": "economic",
+   "how": "募资跨 0.1 BNB 发小奖（10% 池）、1 BNB 发中奖（50% 池）、10 BNB 发大奖（全池），各一次。",
+   "params": "无参数",
+   "example": "发个币，税 2%，募资阶梯有奖",
+   "initData": ""
+  },
+  {
+   "id": "moonPhase4",
+   "name": "月相四段",
+   "category": "game",
+   "how": "按 29.5 天月相周期分新月/上弦/满月/下弦四段，命中设定段时买入返税。",
+   "params": "段位 0-3（默认 0）",
+   "example": "发个币，税 2%，满月段有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "luckySeven",
+   "name": "幸运七",
+   "category": "game",
+   "how": "买入金额（wei）能被 7 整除或含数字 7 时中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，幸运 7",
+   "initData": ""
+  },
+  {
+   "id": "pentaKill",
+   "name": "五连杀",
+   "category": "game",
+   "how": "同一买家连续 5 笔买入且每笔价格都更高，第 5 笔拿走税池，游戏五连杀。",
+   "params": "无参数",
+   "example": "发个币，税 2%，五连杀大奖",
+   "initData": ""
+  },
+  {
+   "id": "botShield",
+   "name": "机器人盾",
+   "category": "game",
+   "how": "买入间隔小于 X 秒的买家被标记为机器人，毕业时无权分税池，保护真人。",
+   "params": "X = 秒（默认 3）",
+   "example": "发个币，税 2%，机器人不分奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "afternoonTea",
+   "name": "下午茶",
+   "category": "game",
+   "how": "每天 14:00-16:00（UTC）买入中奖，税池退给下午茶时段的买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，下午茶有奖",
+   "initData": ""
+  },
+  {
+   "id": "lottery3D",
+   "name": "3D 彩票",
+   "category": "game",
+   "how": "买入金额（wei）末 3 位等于设定 3 位数时中奖，税池退给该买家，概率 1/1000。中奖单次最多拿走奖池的 30%（防必中刷池，池子可持续发奖）。",
+   "params": "code = 0-999",
+   "example": "发个币，税 2%，3D 号码 777",
+   "initData": "uint256"
+  },
+  {
+   "id": "pokerHand",
+   "name": "扑克牌型",
+   "category": "game",
+   "how": "买入金额前两位是对子（相同）或顺子（相邻）时中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，扑克牌型有奖",
+   "initData": ""
+  },
+  {
+   "id": "snowball",
+   "name": "雪球彩蛋",
+   "category": "game",
+   "how": "连续 N 笔买入金额一笔比一笔大（雪球越滚越大），第 N 笔买家拿走税池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "N = 递增笔数（默认 4）",
+   "example": "发个币，税 2%，金额递增有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "whaleWhisper",
+   "name": "鲸语",
+   "category": "game",
+   "how": "毕业时把税池发给最后一位大户（单笔 ≥ X BNB）买家，倾听鲸鱼的声音。",
+   "params": "X = 大户门槛（默认 0.5）",
+   "example": "发个币，税 2%，最后的大户拿奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "blockPali",
+   "name": "区块回文",
+   "category": "game",
+   "how": "买入时当前区块号是回文数（如 121、1221）即中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，回文区块有奖",
+   "initData": ""
+  },
+  {
+   "id": "sameTail2",
+   "name": "同尾彩蛋",
+   "category": "game",
+   "how": "买入金额与发行价末两位相同时中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，同尾有奖",
+   "initData": ""
+  },
+  {
+   "id": "doubleDragon",
+   "name": "双龙会",
+   "category": "game",
+   "how": "连续两笔买入的买家地址末位相同（双龙会），第二笔买家拿走税池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，双龙会",
+   "initData": ""
+  },
+  {
+   "id": "clockStrike",
+   "name": "整点报时",
+   "category": "game",
+   "how": "每个整点后的 60 秒内买入算中奖，税池退给报时买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，整点买有奖",
+   "initData": ""
+  },
+  {
+   "id": "eclipse",
+   "name": "日食彩蛋",
+   "category": "game",
+   "how": "月相周期的新月段（前 2%）买入算中奖，税池退给该买家，日食罕见彩蛋。",
+   "params": "无参数",
+   "example": "发个币，税 2%，新月日食有奖",
+   "initData": ""
+  },
+  {
+   "id": "leapYear",
+   "name": "闰年彩蛋",
+   "category": "game",
+   "how": "闰年 2 月 29 日买入算中奖，税池退给该买家，四年一次的彩蛋。",
+   "params": "无参数",
+   "example": "发个币，税 2%，2 月 29 日有奖",
+   "initData": ""
+  },
+  {
+   "id": "unlucky13",
+   "name": "13 号彩蛋",
+   "category": "game",
+   "how": "每月 13 日买入算中奖，税池退给该买家，把不吉利变成幸运。",
+   "params": "无参数",
+   "example": "发个币，税 2%，13 号有奖",
+   "initData": ""
+  },
+  {
+   "id": "payday",
+   "name": "发薪日",
+   "category": "game",
+   "how": "每月 1 日买入算中奖，税池退给该买家，发薪日彩蛋。",
+   "params": "无参数",
+   "example": "发个币，税 2%，每月 1 号有奖",
+   "initData": ""
+  },
+  {
+   "id": "millennium",
+   "name": "千禧彩蛋",
+   "category": "game",
+   "how": "区块号每跨 1000 块（尾数 000）时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，千禧块有奖",
+   "initData": ""
+  },
+  {
+   "id": "hexLetter",
+   "name": "字母彩蛋",
+   "category": "game",
+   "how": "钱包地址末位是十六进制字母（A-F）时买入算中奖，税池退给该买家，概率 3/8。",
+   "params": "无参数",
+   "example": "发个币，税 2%，字母地址有奖",
+   "initData": ""
+  },
+  {
+   "id": "zeroTail",
+   "name": "零尾彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末位为 0 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，整数买入有奖",
+   "initData": ""
+  },
+  {
+   "id": "roundHundred",
+   "name": "整百彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）是 100 的整数倍时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，整百买入有奖",
+   "initData": ""
+  },
+  {
+   "id": "primeBlock",
+   "name": "质数区块",
+   "category": "game",
+   "how": "区块号末 5 位是质数时买入算中奖，税池退给该买家（娱乐性判定）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，质数区块有奖",
+   "initData": ""
+  },
+  {
+   "id": "hashPair",
+   "name": "哈希对子",
+   "category": "game",
+   "how": "keccak(买家+区块号) 末两位相同时算中奖，税池退给该买家，概率 1/10。",
+   "params": "无参数",
+   "example": "发个币，税 2%，哈希对子有奖",
+   "initData": ""
+  },
+  {
+   "id": "blockSum",
+   "name": "区块和彩蛋",
+   "category": "game",
+   "how": "区块号各位数字之和等于设定值时算中奖，税池退给该买家。",
+   "params": "N = 数字和（默认 7）",
+   "example": "发个币，税 2%，区块数字和 7",
+   "initData": "uint256"
+  },
+  {
+   "id": "priceTail",
+   "name": "价格尾数",
+   "category": "game",
+   "how": "当前价格（wei）末位等于设定值时算中奖，税池退给该买家。",
+   "params": "N = 0-9",
+   "example": "发个币，税 2%，价格尾数 7",
+   "initData": "uint256"
+  },
+  {
+   "id": "volumePulse",
+   "name": "量能脉冲",
+   "category": "economic",
+   "how": "累计买入金额达到 X 时触发，税池发给凑够 X 的那笔买家，然后清零重计。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "X = 累计金额（默认 1 BNB）",
+   "example": "发个币，税 2%，量能脉冲",
+   "initData": "uint256"
+  },
+  {
+   "id": "minutePair",
+   "name": "分钟对子",
+   "category": "game",
+   "how": "买入时刻分钟数两位相同（11:11、22:22 等）算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，分钟对子有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyFirst",
+   "name": "首笔返还",
+   "category": "game",
+   "how": "每个钱包的第一笔买入即中奖一次，税池退给首次购买的买家，欢迎新人。",
+   "params": "无参数",
+   "example": "发个币，税 2%，首笔买入有奖",
+   "initData": ""
+  },
+  {
+   "id": "doubleOrNothing",
+   "name": "双倍或归零",
+   "category": "game",
+   "how": "买入金额末位是偶数就返税，奇数则什么都没有，五五开对赌。中奖单次最多拿走奖池的 30%（防必中刷池，池子可持续发奖）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，偶数金额有奖",
+   "initData": ""
+  },
+  {
+   "id": "fiveStar",
+   "name": "五星连珠",
+   "category": "game",
+   "how": "连续 5 笔买入金额末位相同（五星连珠），第 5 笔买家拿走税池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，五星连珠",
+   "initData": ""
+  },
+  {
+   "id": "lastDigitMatch",
+   "name": "尾号配对",
+   "category": "game",
+   "how": "买家地址末位与买入金额末位相同算中奖，税池退给该买家，概率 1/10。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，尾号配对",
+   "initData": ""
+  },
+  {
+   "id": "century2",
+   "name": "双零彩蛋",
+   "category": "game",
+   "how": "买入金额末两位是 00（且不是 000）算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，双零金额有奖",
+   "initData": ""
+  },
+  {
+   "id": "blockZero",
+   "name": "零块彩蛋",
+   "category": "game",
+   "how": "区块号末位为 0 时买入算中奖，税池退给该买家，每 10 个区块一次机会。",
+   "params": "无参数",
+   "example": "发个币，税 2%，零块彩蛋",
+   "initData": ""
+  },
+  {
+   "id": "oddTail",
+   "name": "奇尾彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末位是奇数时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，奇数金额有奖",
+   "initData": ""
+  },
+  {
+   "id": "block3",
+   "name": "三连块",
+   "category": "game",
+   "how": "连续 3 个区块都有买入时，第 3 笔买家拿走税池，节奏越快越容易中。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三连块有奖",
+   "initData": ""
+  },
+  {
+   "id": "fiboBlock",
+   "name": "斐波那契区块",
+   "category": "game",
+   "how": "区块号后两位是斐波那契数（1/2/3/5/8/13/21/34/55/89）时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，斐波那契区块有奖",
+   "initData": ""
+  },
+  {
+   "id": "amountRange2",
+   "name": "双区间彩蛋",
+   "category": "game",
+   "how": "设定两个金额区间，买入金额落在任一区间即中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（防必中刷池，池子可持续发奖）。",
+   "params": "4 个边界（wei）",
+   "example": "发个币，税 2%，0.01-0.05 或 0.1-0.5 有奖",
+   "initData": "(uint256,uint256,uint256,uint256)"
+  },
+  {
+   "id": "threeZeros",
+   "name": "三零彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末三位是 000 时算中奖（大奖版），税池退给该买家，概率 1/1000。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三零金额大奖",
+   "initData": ""
+  },
+  {
+   "id": "luckStar",
+   "name": "幸运星",
+   "category": "game",
+   "how": "买入金额与发行价的差是 7 的倍数时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，幸运星有奖",
+   "initData": ""
+  },
+  {
+   "id": "gasPrice",
+   "name": "油价彩蛋",
+   "category": "game",
+   "how": "交易 gas price（wei）末位等于设定值时算中奖，税池退给该买家。",
+   "params": "N = 0-9",
+   "example": "发个币，税 2%，油价尾数 5",
+   "initData": "uint256"
+  },
+  {
+   "id": "priceEven",
+   "name": "价格奇偶",
+   "category": "game",
+   "how": "当前价格（wei）末位是偶数时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，偶数价格有奖",
+   "initData": ""
+  },
+  {
+   "id": "flashSale",
+   "name": "闪购彩蛋",
+   "category": "game",
+   "how": "X 秒内价格涨超 Y% 触发闪购彩蛋，触发那笔买家拿走税池。",
+   "params": "秒 / 涨幅 bps",
+   "example": "发个币，税 2%，60 秒涨 10% 有奖",
+   "initData": "(uint256,uint256)"
+  },
+  {
+   "id": "topSeller",
+   "name": "卖家之王",
+   "category": "economic",
+   "how": "毕业时比较所有地址的卖出总额，卖出最多的人拿走税池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，卖出第一拿奖",
+   "initData": ""
+  },
+  {
+   "id": "hexPair",
+   "name": "十六进制对子",
+   "category": "game",
+   "how": "买入金额（wei）十六进制表示的前两位相同时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，hex 对子有奖",
+   "initData": ""
+  },
+  {
+   "id": "lastTwo",
+   "name": "最后两买家",
+   "category": "game",
+   "how": "毕业时最后两位不同的买家均分税池，冲刺末班车双人奖励。",
+   "params": "无参数",
+   "example": "发个币，税 2%，最后两位买家分奖",
+   "initData": ""
+  },
+  {
+   "id": "firstSell",
+   "name": "首卖彩蛋",
+   "category": "game",
+   "how": "每个钱包的第一次卖出即中奖一次，税池退给首次卖出的卖家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，首卖有奖",
+   "initData": ""
+  },
+  {
+   "id": "midnight",
+   "name": "午夜彩蛋",
+   "category": "game",
+   "how": "每天最后一分钟（23:59）买入算中奖，税池退给午夜买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，午夜买有奖",
+   "initData": ""
+  },
+  {
+   "id": "dateSum",
+   "name": "日期和彩蛋",
+   "category": "game",
+   "how": "月份 + 日期等于设定值（如 5 月 3 日 = 8）时买入算中奖，税池退给该买家。",
+   "params": "N = 月日之和（默认 7）",
+   "example": "发个币，税 2%，日期和 8",
+   "initData": "uint256"
+  },
+  {
+   "id": "christmas",
+   "name": "圣诞彩蛋",
+   "category": "game",
+   "how": "12 月 25 日买入算中奖，税池退给圣诞买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，圣诞节有奖",
+   "initData": ""
+  },
+  {
+   "id": "anniversary",
+   "name": "周年纪念",
+   "category": "game",
+   "how": "发币满 N 天后的第一笔买入算中奖，税池退给该买家，之后重新计时。",
+   "params": "N = 天数（默认 30）",
+   "example": "发个币，税 2%，满月纪念有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "monthEnd",
+   "name": "月末彩蛋",
+   "category": "game",
+   "how": "每月最后一天买入算中奖，税池退给月末买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，月末有奖",
+   "initData": ""
+  },
+  {
+   "id": "seasonSpring",
+   "name": "春季彩蛋",
+   "category": "game",
+   "how": "3-5 月（春季）买入算中奖，税池退给春季买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，春季有奖",
+   "initData": ""
+  },
+  {
+   "id": "primeAmount",
+   "name": "质数金额",
+   "category": "game",
+   "how": "买入金额（wei）是质数时算中奖，税池退给该买家（≤1e6 判定）。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，质数金额有奖",
+   "initData": ""
+  },
+  {
+   "id": "powerOfTwo",
+   "name": "二的幂彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）是 2 的幂时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，二的幂有奖",
+   "initData": ""
+  },
+  {
+   "id": "perfectSquare",
+   "name": "完全平方数",
+   "category": "game",
+   "how": "买入金额（wei）是完全平方数时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，平方数有奖",
+   "initData": ""
+  },
+  {
+   "id": "tripleSame",
+   "name": "三条",
+   "category": "game",
+   "how": "连续 3 笔买入金额完全相同（三条），第 3 笔买家拿走税池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三条有奖",
+   "initData": ""
+  },
+  {
+   "id": "straightFlush",
+   "name": "同花顺",
+   "category": "game",
+   "how": "连续 5 笔买入金额末位严格递增（同花顺），第 5 笔买家拿走税池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，同花顺大奖",
+   "initData": ""
+  },
+  {
+   "id": "summerCool",
+   "name": "夏季彩蛋",
+   "category": "game",
+   "how": "6-8 月（夏季）买入算中奖，税池退给夏季买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，夏季有奖",
+   "initData": ""
+  },
+  {
+   "id": "autumnGold",
+   "name": "秋季彩蛋",
+   "category": "game",
+   "how": "9-11 月（秋季）买入算中奖，税池退给秋季买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，秋季有奖",
+   "initData": ""
+  },
+  {
+   "id": "winterSnow",
+   "name": "冬季彩蛋",
+   "category": "game",
+   "how": "12-2 月（冬季，跨年区间）买入算中奖，税池退给冬季买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，冬季有奖",
+   "initData": ""
+  },
+  {
+   "id": "priceLadder5",
+   "name": "五档阶梯",
+   "category": "economic",
+   "how": "价格每突破发行价的 120%/140%/160%/180%/200% 各触发一次，每次发税池的 20% 给突破者。",
+   "params": "无参数",
+   "example": "发个币，税 2%，五档阶梯",
+   "initData": ""
+  },
+  {
+   "id": "rainbow7",
+   "name": "七彩集齐",
+   "category": "game",
+   "how": "连续买入金额末位集齐 7 个不同数字时，第 7 笔买家拿走税池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，七彩集齐有奖",
+   "initData": ""
+  },
+  {
+   "id": "doubleMatch",
+   "name": "二重彩",
+   "category": "game",
+   "how": "金额末位等于 N 且区块号末位等于 M（双条件）时算中奖，税池退给该买家，概率 1/100。",
+   "params": "N / M = 0-9",
+   "example": "发个币，税 2%，二重彩 7 和 0",
+   "initData": "(uint256,uint256)"
+  },
+  {
+   "id": "zodiac",
+   "name": "生肖彩蛋",
+   "category": "game",
+   "how": "当年生肖与设定生肖一致时买入算中奖（以 2024 龙年为基准 0，12 年一轮），税池退给该买家。",
+   "params": "生肖 0-11（0=龙）",
+   "example": "发个币，税 2%，龙年有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "century",
+   "name": "世纪彩蛋",
+   "category": "game",
+   "how": "年份以 00 结尾（如 2100）那一年买入算中奖，税池退给该买家，百年一遇。",
+   "params": "无参数",
+   "example": "发个币，税 2%，世纪年有奖",
+   "initData": ""
+  },
+  {
+   "id": "longWeekend",
+   "name": "长周末彩蛋",
+   "category": "game",
+   "how": "周五或周一（长周末桥接日）买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，长周末有奖",
+   "initData": ""
+  },
+  {
+   "id": "gasWar",
+   "name": "油费大战",
+   "category": "game",
+   "how": "本笔交易的 gas price 高于上一笔时算中奖，税池退给该买家，鼓励加 gas 抢单。",
+   "params": "无参数",
+   "example": "发个币，税 2%，油费大战",
+   "initData": ""
+  },
+  {
+   "id": "hodl",
+   "name": "佛系彩蛋",
+   "category": "game",
+   "how": "连续 N 笔都是卖出之后的第一笔买入算中奖，税池退给该买家，致敬佛系持有。",
+   "params": "N = 连卖笔数（默认 3）",
+   "example": "发个币，税 2%，佛系彩蛋",
+   "initData": "uint256"
+  },
+  {
+   "id": "moonBoots",
+   "name": "月球靴",
+   "category": "game",
+   "how": "价格处于发行价 0.5-0.6 倍区间时买入算中奖，税池退给该买家，深跌捡漏。",
+   "params": "无参数",
+   "example": "发个币，税 2%，半价区间有奖",
+   "initData": ""
+  },
+  {
+   "id": "tenPercent",
+   "name": "一成彩蛋",
+   "category": "game",
+   "how": "价格处于发行价 90%-100% 区间（微跌抄底带）时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，九折区间有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyRemainder",
+   "name": "幸运余数",
+   "category": "game",
+   "how": "买入金额除以发行价的余数等于设定值时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（防必中刷池，池子可持续发奖）。",
+   "params": "N = 余数",
+   "example": "发个币，税 2%，余数 7",
+   "initData": "uint256"
+  },
+  {
+   "id": "hexSeven",
+   "name": "十六进制七",
+   "category": "game",
+   "how": "买入金额（wei）的十六进制表示含数字 7 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，hex 含 7",
+   "initData": ""
+  },
+  {
+   "id": "milestone200",
+   "name": "两百笔大奖",
+   "category": "game",
+   "how": "第 200 笔买入触发，拿走整个税池，仅此一次的大奖。",
+   "params": "无参数",
+   "example": "发个币，税 2%，第 200 笔大奖",
+   "initData": ""
+  },
+  {
+   "id": "flatLine",
+   "name": "横盘彩蛋",
+   "category": "game",
+   "how": "连续两笔买入时价格完全相同（横盘）算中奖，第二笔买家拿走税池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，横盘有奖",
+   "initData": ""
+  },
+  {
+   "id": "whisper",
+   "name": "耳语彩蛋",
+   "category": "game",
+   "how": "毕业时税池发给交易额最小（但至少交易过）的买家，奖励安静的参与者。",
+   "params": "无参数",
+   "example": "发个币，税 2%，安静买家有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckySquare",
+   "name": "幸运方块",
+   "category": "game",
+   "how": "当前区块号是完全平方数时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，平方区块有奖",
+   "initData": ""
+  },
+  {
+   "id": "blockEven",
+   "name": "偶数区块",
+   "category": "game",
+   "how": "区块号为偶数时买入算中奖，税池退给该买家，五五开。",
+   "params": "无参数",
+   "example": "发个币，税 2%，偶数区块有奖",
+   "initData": ""
+  },
+  {
+   "id": "payday15",
+   "name": "月中彩蛋",
+   "category": "game",
+   "how": "每月 15 日买入算中奖，税池退给月中买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，15 号有奖",
+   "initData": ""
+  },
+  {
+   "id": "quietHour",
+   "name": "安静时刻",
+   "category": "game",
+   "how": "距上一笔买入 ≥ X 分钟后的第一笔买入算中奖，税池退给打破安静的买家。",
+   "params": "X = 分钟（默认 10）",
+   "example": "发个币，税 2%，安静时刻有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "goldenMinute",
+   "name": "黄金分钟",
+   "category": "game",
+   "how": "每天 12:34（顺子时刻）买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，12:34 有奖",
+   "initData": ""
+  },
+  {
+   "id": "niceNumber",
+   "name": "顺子金额",
+   "category": "game",
+   "how": "买入金额末三位是连续数字（如 123、456、987）时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，顺子金额有奖",
+   "initData": ""
+  },
+  {
+   "id": "doubleSix",
+   "name": "双六彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末两位是 66 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，66 尾有奖",
+   "initData": ""
+  },
+  {
+   "id": "nineTail",
+   "name": "九尾彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末位是 9 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，9 尾有奖",
+   "initData": ""
+  },
+  {
+   "id": "zeroNine",
+   "name": "零九配对",
+   "category": "game",
+   "how": "买入金额（wei）末位是 0 或 9 时算中奖，税池退给该买家，两端数字。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，0 或 9 尾有奖",
+   "initData": ""
+  },
+  {
+   "id": "monthStart",
+   "name": "月初彩蛋",
+   "category": "game",
+   "how": "每月 1-3 日买入算中奖，税池退给月初买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，月初有奖",
+   "initData": ""
+  },
+  {
+   "id": "sellStreak",
+   "name": "卖出连击",
+   "category": "game",
+   "how": "连续 N 笔卖出时，第 N 笔的卖家拿走税池，卖出连击奖励。",
+   "params": "N = 连卖笔数（默认 5）",
+   "example": "发个币，税 2%，连卖 5 笔有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "magicNumber3",
+   "name": "魔方彩蛋",
+   "category": "game",
+   "how": "买入金额末三位是回文且中间最大（如 131、252）时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，魔方数字有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyA",
+   "name": "字母 A 彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）十六进制表示含字母 A 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，hex 含 A",
+   "initData": ""
+  },
+  {
+   "id": "tripleDigit",
+   "name": "三同彩蛋",
+   "category": "game",
+   "how": "买入金额末三位相同（111、222…999）时算中奖，税池退给该买家，概率 1/100。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三同数字有奖",
+   "initData": ""
+  },
+  {
+   "id": "twoPairs",
+   "name": "两对彩蛋",
+   "category": "game",
+   "how": "买入金额末四位组成两个对子（如 1122、3355）时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，两对有奖",
+   "initData": ""
+  },
+  {
+   "id": "primeSum",
+   "name": "质数和彩蛋",
+   "category": "game",
+   "how": "区块号各位数字之和是质数时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，质数和有奖",
+   "initData": ""
+  },
+  {
+   "id": "priceFall",
+   "name": "回踩彩蛋",
+   "category": "game",
+   "how": "价格从历史高点回落 ≥10% 但仍高于发行价（健康回调）时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，回踩有奖",
+   "initData": ""
+  },
+  {
+   "id": "rainbow2",
+   "name": "双色彩蛋",
+   "category": "game",
+   "how": "金额末位命中两个幸运位（发行价末位或其 +5）之一时算中奖，税池退给该买家，概率 1/5。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，双色彩蛋",
+   "initData": ""
+  },
+  {
+   "id": "slot777",
+   "name": "老虎机",
+   "category": "game",
+   "how": "买入金额末三位是 777 时算中奖（老虎机大奖号），税池退给该买家，概率 1/1000。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，777 大奖",
+   "initData": ""
+  },
+  {
+   "id": "royalFlush",
+   "name": "皇家顺子",
+   "category": "game",
+   "how": "连续 5 笔买入金额末位是 9、0、1、2、3（跨零顺子），第 5 笔买家拿走税池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，皇家顺子",
+   "initData": ""
+  },
+  {
+   "id": "blackJack",
+   "name": "21 点",
+   "category": "game",
+   "how": "买入金额（wei）末两位是 21（黑杰克）时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，21 点有奖",
+   "initData": ""
+  },
+  {
+   "id": "baccarat",
+   "name": "百家乐",
+   "category": "game",
+   "how": "买入金额（wei）末位是 8 或 9（天牌）时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，百家乐天牌",
+   "initData": ""
+  },
+  {
+   "id": "diceSum",
+   "name": "骰子和",
+   "category": "game",
+   "how": "金额末位加区块号末位等于 7 时算中奖，税池退给该买家，赌场 7 点。",
+   "params": "无参数",
+   "example": "发个币，税 2%，骰子和 7",
+   "initData": ""
+  },
+  {
+   "id": "luckyThree7",
+   "name": "三连七",
+   "category": "game",
+   "how": "连续 3 笔买入金额末位都是 7 时，第 3 笔买家拿走税池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三连七有奖",
+   "initData": ""
+  },
+  {
+   "id": "evenSum",
+   "name": "偶数和彩蛋",
+   "category": "game",
+   "how": "区块号各位数字之和是偶数时买入算中奖，税池退给该买家，五五开。",
+   "params": "无参数",
+   "example": "发个币，税 2%，偶数和有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyClock",
+   "name": "幸运时钟",
+   "category": "game",
+   "how": "买入时 UTC 小时数的末位等于区块号末位时算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，幸运时钟",
+   "initData": ""
+  },
+  {
+   "id": "priceGold",
+   "name": "价格黄金带",
+   "category": "game",
+   "how": "价格处于发行价 1.1-1.2 倍区间（温和上涨带）时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，黄金带价格有奖",
+   "initData": ""
+  },
+  {
+   "id": "threeConsec",
+   "name": "三连顺",
+   "category": "game",
+   "how": "连续 3 笔买入金额末位递增（如 1、2、3）时，第 3 笔买家拿走税池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三连顺有奖",
+   "initData": ""
+  },
+  {
+   "id": "gapBuy",
+   "name": "间隔彩蛋",
+   "category": "game",
+   "how": "同一买家在 X 个区块内再次买入时，第二笔返税，鼓励回头快买。",
+   "params": "X = 区块间隔（默认 5）",
+   "example": "发个币，税 2%，快回头有奖",
+   "initData": "uint256"
+  },
+  {
+   "id": "roundTrip3",
+   "name": "三次往返",
+   "category": "economic",
+   "how": "买卖各 ≥3 次的人毕业时均分税池，深度波段玩家奖励。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三次往返有奖",
+   "initData": ""
+  },
+  {
+   "id": "blockLast3",
+   "name": "末三彩蛋",
+   "category": "game",
+   "how": "区块号末三位是豹子（111、222…999）时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，豹子块有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyWeek",
+   "name": "幸运周",
+   "category": "game",
+   "how": "当前处于一年中的第几周，该周数是质数时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，质数周有奖",
+   "initData": ""
+  },
+  {
+   "id": "quarter",
+   "name": "季度彩蛋",
+   "category": "game",
+   "how": "每季度第一个月（1/4/7/10 月）买入算中奖，税池退给季度买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，季度首月有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyFib",
+   "name": "斐波那契金额",
+   "category": "game",
+   "how": "买入金额是斐波那契数（1、2、3、5、8、13…）时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，斐波那契金额有奖",
+   "initData": ""
+  },
+  {
+   "id": "priceSqueeze",
+   "name": "挤压彩蛋",
+   "category": "game",
+   "how": "连续 5 笔买入价格在 ±1% 内窄幅波动（横盘挤压）时，第 5 笔买家拿走税池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，窄幅挤压有奖",
+   "initData": ""
+  },
+  {
+   "id": "buyBack",
+   "name": "回购彩蛋",
+   "category": "game",
+   "how": "价格跌破发行价 80% 时买入算中奖，税池退给该买家，深跌回购带。",
+   "params": "无参数",
+   "example": "发个币，税 2%，八折回购带",
+   "initData": ""
+  },
+  {
+   "id": "priceThreeTier",
+   "name": "三档回购线",
+   "category": "economic",
+   "how": "价格跌破发行价 70%、60%、50% 各触发一次，每次发税池 1/3 给买入者，三档回购线。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三档回购线",
+   "initData": ""
+  },
+  {
+   "id": "luckyMinute3",
+   "name": "分钟三重彩",
+   "category": "game",
+   "how": "买入时的分钟数能被 3 整除时算中奖，税池退给该买家，概率 1/3。",
+   "params": "无参数",
+   "example": "发个币，税 2%，分钟三重彩",
+   "initData": ""
+  },
+  {
+   "id": "hourEven",
+   "name": "偶数小时",
+   "category": "game",
+   "how": "UTC 偶数小时买入算中奖，税池退给该买家，五五开。",
+   "params": "无参数",
+   "example": "发个币，税 2%，偶数小时有奖",
+   "initData": ""
+  },
+  {
+   "id": "oddBuy",
+   "name": "奇买彩蛋",
+   "category": "game",
+   "how": "第奇数笔买入（第 1、3、5…笔）算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，奇买有奖",
+   "initData": ""
+  },
+  {
+   "id": "evenBuy",
+   "name": "偶买彩蛋",
+   "category": "game",
+   "how": "第偶数笔买入（第 2、4、6…笔）算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，偶买有奖",
+   "initData": ""
+  },
+  {
+   "id": "sellOdd",
+   "name": "奇卖彩蛋",
+   "category": "game",
+   "how": "第奇数笔卖出（第 1、3、5…笔）算中奖，税池退给该卖家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，奇卖有奖",
+   "initData": ""
+  },
+  {
+   "id": "minBuy",
+   "name": "最小单笔彩蛋",
+   "category": "game",
+   "how": "毕业时税池发给单笔买入金额最小（但至少买过）的买家，奖励小额参与者。",
+   "params": "无参数",
+   "example": "发个币，税 2%，最小单笔有奖",
+   "initData": ""
+  },
+  {
+   "id": "maxBuy",
+   "name": "最大单笔彩蛋",
+   "category": "game",
+   "how": "毕业时税池发给单笔买入金额最大的买家，奖励单笔大户。",
+   "params": "无参数",
+   "example": "发个币，税 2%，最大单笔有奖",
+   "initData": ""
+  },
+  {
+   "id": "priceRound",
+   "name": "整数价格彩蛋",
+   "category": "game",
+   "how": "当前价格（wei）是 1000 的倍数时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，整数价格有奖",
+   "initData": ""
+  },
+  {
+   "id": "buyRound",
+   "name": "整数买入彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）是 10000 的倍数时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，整数买入有奖",
+   "initData": ""
+  },
+  {
+   "id": "oddEvenHour",
+   "name": "奇偶小时对",
+   "category": "game",
+   "how": "上一笔在偶数小时、这一笔在奇数小时买入时，本笔买家拿走税池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，奇偶小时对",
+   "initData": ""
+  },
+  {
+   "id": "zeroOne",
+   "name": "零一彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末位是 0 或 1 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，零一有奖",
+   "initData": ""
+  },
+  {
+   "id": "priceSeven",
+   "name": "价格七",
+   "category": "game",
+   "how": "当前价格（wei）末两位是 7 的倍数时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，价格七有奖",
+   "initData": ""
+  },
+  {
+   "id": "oddEvenBuyer",
+   "name": "奇偶买家对",
+   "category": "game",
+   "how": "上一笔买家地址末位奇、这一笔偶时，本笔买家拿走税池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，奇偶买家对",
+   "initData": ""
+  },
+  {
+   "id": "monthPrime",
+   "name": "质数月",
+   "category": "game",
+   "how": "质数月（2/3/5/7/11 月）买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，质数月有奖",
+   "initData": ""
+  },
+  {
+   "id": "fiveNine",
+   "name": "五九彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末位是 5 或 9 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，五九有奖",
+   "initData": ""
+  },
+  {
+   "id": "tripleTwo",
+   "name": "三条二",
+   "category": "game",
+   "how": "连续 3 笔买入金额末两位相同时，第 3 笔买家拿走税池。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三条二有奖",
+   "initData": ""
+  },
+  {
+   "id": "priceParity",
+   "name": "价格配对",
+   "category": "game",
+   "how": "价格末位与区块号末位相同时买入算中奖，税池退给该买家，概率 1/10。",
+   "params": "无参数",
+   "example": "发个币，税 2%，价格配对",
+   "initData": ""
+  },
+  {
+   "id": "fourSeason",
+   "name": "四季彩蛋",
+   "category": "game",
+   "how": "每季度中间月（2/5/8/11 月）买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，四季中月有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyTime2",
+   "name": "时间对子",
+   "category": "game",
+   "how": "买入时分钟数末位与小时数末位相同（如 11:01）算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，时间对子",
+   "initData": ""
+  },
+  {
+   "id": "blockEight",
+   "name": "区块八",
+   "category": "game",
+   "how": "区块号末位是 8 时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，区块八有奖",
+   "initData": ""
+  },
+  {
+   "id": "buyFive",
+   "name": "买五彩蛋",
+   "category": "game",
+   "how": "第 5、15、25…笔（笔数末位 5）买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，逢五有奖",
+   "initData": ""
+  },
+  {
+   "id": "evenOddSum",
+   "name": "奇偶和彩蛋",
+   "category": "game",
+   "how": "金额末位加地址末位之和是偶数时算中奖，税池退给该买家，五五开。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，奇偶和有奖",
+   "initData": ""
+  },
+  {
+   "id": "priceFive2",
+   "name": "价格五",
+   "category": "game",
+   "how": "当前价格（wei）末位是 5 时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，价格五有奖",
+   "initData": ""
+  },
+  {
+   "id": "sixSix2",
+   "name": "双六区块",
+   "category": "game",
+   "how": "区块号末两位是 66 时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，双六区块",
+   "initData": ""
+  },
+  {
+   "id": "threeEight",
+   "name": "三八彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末两位是 38 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三八有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckyEight",
+   "name": "幸运八",
+   "category": "game",
+   "how": "买入金额的十六进制表示含数字 8 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，hex 含 8",
+   "initData": ""
+  },
+  {
+   "id": "weekFive",
+   "name": "第五周彩蛋",
+   "category": "game",
+   "how": "每月 29 日之后（第五周）买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，第五周有奖",
+   "initData": ""
+  },
+  {
+   "id": "priceUp",
+   "name": "上涨彩蛋",
+   "category": "game",
+   "how": "价格比上一笔高 5% 时买入算中奖，税池退给该买家，追涨有奖。",
+   "params": "无参数",
+   "example": "发个币，税 2%，上涨彩蛋",
+   "initData": ""
+  },
+  {
+   "id": "priceDown",
+   "name": "下跌彩蛋",
+   "category": "game",
+   "how": "价格比上一笔低 5% 时买入算中奖，税池退给该买家，买跌有奖。",
+   "params": "无参数",
+   "example": "发个币，税 2%，下跌彩蛋",
+   "initData": ""
+  },
+  {
+   "id": "tripleFlat",
+   "name": "三平彩蛋",
+   "category": "game",
+   "how": "连续 3 笔买入时价格完全相同（三平），第 3 笔买家拿走税池。",
+   "params": "无参数",
+   "example": "发个币，税 2%，三平有奖",
+   "initData": ""
+  },
+  {
+   "id": "hexNine",
+   "name": "十六进制九",
+   "category": "game",
+   "how": "买入金额（wei）十六进制表示含数字 9 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，hex 含 9",
+   "initData": ""
+  },
+  {
+   "id": "luckyTwo",
+   "name": "幸运二",
+   "category": "game",
+   "how": "买入金额（wei）末两位是 22 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，22 尾有奖",
+   "initData": ""
+  },
+  {
+   "id": "blockThree",
+   "name": "区块三",
+   "category": "game",
+   "how": "区块号末位是 3 时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，区块三有奖",
+   "initData": ""
+  },
+  {
+   "id": "midMonth2",
+   "name": "月中双彩蛋",
+   "category": "game",
+   "how": "每月 14 或 15 日买入算中奖，税池退给月中买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，月中双彩蛋",
+   "initData": ""
+  },
+  {
+   "id": "hourNine",
+   "name": "九点彩蛋",
+   "category": "game",
+   "how": "UTC 9 点买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，九点有奖",
+   "initData": ""
+  },
+  {
+   "id": "hexA9",
+   "name": "十六进制 A9",
+   "category": "game",
+   "how": "买入金额（wei）十六进制表示含字母 A 或数字 9 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，hex 含 A9",
+   "initData": ""
+  },
+  {
+   "id": "priceNine",
+   "name": "价格九",
+   "category": "game",
+   "how": "当前价格（wei）末位是 9 时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，价格九有奖",
+   "initData": ""
+  },
+  {
+   "id": "blockSeven",
+   "name": "区块七",
+   "category": "game",
+   "how": "区块号末位是 7 时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，区块七有奖",
+   "initData": ""
+  },
+  {
+   "id": "monthEight",
+   "name": "八月彩蛋",
+   "category": "game",
+   "how": "8 月买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，八月有奖",
+   "initData": ""
+  },
+  {
+   "id": "doubleNine",
+   "name": "双九彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末两位是 99 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，99 尾有奖",
+   "initData": ""
+  },
+  {
+   "id": "tripleOne",
+   "name": "三一彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末三位是 111 时算中奖，税池退给该买家，概率 1/1000。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，111 有奖",
+   "initData": ""
+  },
+  {
+   "id": "priceSix",
+   "name": "价格六",
+   "category": "game",
+   "how": "当前价格（wei）末位是 6 时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，价格六有奖",
+   "initData": ""
+  },
+  {
+   "id": "blockSix",
+   "name": "区块六",
+   "category": "game",
+   "how": "区块号末位是 6 时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，区块六有奖",
+   "initData": ""
+  },
+  {
+   "id": "hexB",
+   "name": "十六进制 B",
+   "category": "game",
+   "how": "买入金额（wei）十六进制表示含字母 B 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，hex 含 B",
+   "initData": ""
+  },
+  {
+   "id": "tripleSix",
+   "name": "三六彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末三位是 666 时算中奖，税池退给该买家，概率 1/1000。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，666 有奖",
+   "initData": ""
+  },
+  {
+   "id": "monthSix",
+   "name": "六月彩蛋",
+   "category": "game",
+   "how": "6 月买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，六月有奖",
+   "initData": ""
+  },
+  {
+   "id": "luckySix",
+   "name": "六六大顺",
+   "category": "game",
+   "how": "买入金额（wei）末两位是 66 或 88 时算中奖（六六大顺），税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，六六大顺",
+   "initData": ""
+  },
+  {
+   "id": "luckySeven2",
+   "name": "七七彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末两位是 77 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，七七有奖",
+   "initData": ""
+  },
+  {
+   "id": "priceEight",
+   "name": "价格八",
+   "category": "game",
+   "how": "当前价格（wei）末位是 8 时买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，价格八有奖",
+   "initData": ""
+  },
+  {
+   "id": "hexC",
+   "name": "十六进制 C",
+   "category": "game",
+   "how": "买入金额（wei）十六进制表示含字母 C 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，hex 含 C",
+   "initData": ""
+  },
+  {
+   "id": "tripleEight",
+   "name": "三八豹子",
+   "category": "game",
+   "how": "买入金额（wei）末三位是 888 时算中奖，税池退给该买家，概率 1/1000。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，888 有奖",
+   "initData": ""
+  },
+  {
+   "id": "monthTen",
+   "name": "十月彩蛋",
+   "category": "game",
+   "how": "10 月买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，十月有奖",
+   "initData": ""
+  },
+  {
+   "id": "smoothSixEight",
+   "name": "顺发彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末两位是 68（顺发）或 86（发顺）时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，顺发有奖",
+   "initData": ""
+  },
+  {
+   "id": "tripleThree",
+   "name": "三三彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末三位是 333 时算中奖，税池退给该买家，概率 1/1000。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，333 有奖",
+   "initData": ""
+  },
+  {
+   "id": "fiveFive",
+   "name": "五五彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末两位是 55 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，55 尾有奖",
+   "initData": ""
+  },
+  {
+   "id": "nineNine2",
+   "name": "三九彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末三位是 999 时算中奖，税池退给该买家，概率 1/1000。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，999 有奖",
+   "initData": ""
+  },
+  {
+   "id": "twelveTwelve",
+   "name": "十二彩蛋",
+   "category": "game",
+   "how": "买入金额（wei）末两位是 12 时算中奖，税池退给该买家，十二吉祥数。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，12 尾有奖",
+   "initData": ""
+  },
+  {
+   "id": "hourTen",
+   "name": "十点彩蛋",
+   "category": "game",
+   "how": "UTC 10 点买入算中奖，税池退给该买家。",
+   "params": "无参数",
+   "example": "发个币，税 2%，十点有奖",
+   "initData": ""
+  },
+  {
+   "id": "hexD",
+   "name": "十六进制 D",
+   "category": "game",
+   "how": "买入金额（wei）十六进制表示含字母 D 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，hex 含 D",
+   "initData": ""
+  },
+  {
+   "id": "hexE",
+   "name": "十六进制 E",
+   "category": "game",
+   "how": "买入金额（wei）十六进制表示含字母 E 时算中奖，税池退给该买家。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，hex 含 E",
+   "initData": ""
+  },
+  {
+   "id": "oneMeme",
+   "name": "一梦成真",
+   "category": "game",
+   "how": "买入金额（wei）末四位是 1111（平台吉祥数，一梦成真）时算中奖，税池退给该买家，概率 1/10000。中奖单次最多拿走奖池的 30%（买家可控触发，防掏空税池）。",
+   "params": "无参数",
+   "example": "发个币，税 2%，一梦成真 1111",
+   "initData": ""
+  },
+  {
+   "id": "mlmThree",
+   "name": "三三复制出局",
+   "category": "social",
+   "how": "三三复制出局：推广员用 bindBatch 批量绑定自己的下线；每个下线买入 ≥0.01 BNB 计 1 人，满 3 人出局一次，税池发 0.02 BNB，计数清零后可无限循环。地推话术：拉 3 个人就出局拿钱。",
+   "params": "无参数（绑上级：bindBatch 或转 1 枚本币给新地址）",
+   "example": "发个币，税 3%，三三复制裂变",
+   "initData": ""
+  },
+  {
+   "id": "mlmTier",
+   "name": "三级返佣",
+   "category": "social",
+   "how": "三级返佣：买家每笔买入，直推拿 1%、间推 0.5%、三推 0.25%（全部由税池出资，不从买家扣），是地推团队最常见的三代返利结构。",
+   "params": "无参数（绑上级：bindBatch 或转 1 枚本币给新地址）",
+   "example": "发个币，税 3%，三级返佣",
+   "initData": ""
+  },
+  {
+   "id": "pairBonus",
+   "name": "双轨对碰",
+   "category": "social",
+   "how": "双轨对碰：下线按顺序自动进左腿/右腿（腿少的一边进人），两腿各有 1 个未碰人头时就碰一次，税池发 0.01 BNB。团队长经典的“两条腿走路”。",
+   "params": "无参数（绑上级：bindBatch 或转 1 枚本币给新地址）",
+   "example": "发个币，税 3%，双轨对碰奖",
+   "initData": ""
+  },
+  {
+   "id": "pointBonus",
+   "name": "三级见点奖",
+   "category": "social",
+   "how": "三级见点奖：3 级以内的下线每买一次（≥0.002 BNB），上面每一级各拿 0.0005 BNB，制造“躺赚”预期。",
+   "params": "无参数（绑上级：bindBatch 或转 1 枚本币给新地址）",
+   "example": "发个币，税 3%，三级见点奖",
+   "initData": ""
+  },
+  {
+   "id": "talentBonus",
+   "name": "伯乐奖",
+   "category": "social",
+   "how": "伯乐奖：直推下线单笔买入 ≥0.05 BNB（大户）时，邀约人立刻拿 0.02 BNB，每个下线只发一次，专治拉大户。",
+   "params": "无参数（绑上级：bindBatch 或转 1 枚本币给新地址）",
+   "example": "发个币，税 3%，拉大户给伯乐奖",
+   "initData": ""
+  },
+  {
+   "id": "reinvestLock",
+   "name": "复投解锁",
+   "category": "social",
+   "how": "复投解锁：直推买入的 2% 先冻结给上级，上级必须自己再买入一次（≥0.005 BNB）才能解锁领走，强制复投、持续制造买盘。绑定方式：推广员 bindBatch 批量绑，或给一个从未买过的新地址转 1 枚本币，转账人即成为其上级（仅本币有",
+   "params": "无参数",
+   "example": "发个币，税 3%，返佣要复投才解锁",
+   "initData": ""
+  },
+  {
+   "id": "refRank",
+   "name": "师徒榜",
+   "category": "social",
+   "how": "师徒榜·周期版：每 7 天结算一轮（毕业=第一轮），前 10 名按 40/20/12/8/6/4/3/3/2/2% 分当期税池；绑定关系永久，成绩每周清零重新冲榜。",
+   "params": "无参数",
+   "example": "发个币，税 3%，师徒榜排行奖",
+   "initData": ""
+  },
+  {
+   "id": "teamGradBonus",
+   "name": "团队毕业奖",
+   "category": "social",
+   "how": "团队奖·周期版：每 7 天结算一轮（毕业=第一轮），3 级团队业绩前三名按 50/30/20% 分当期税池；绑定关系永久，业绩每周清零。",
+   "params": "无参数",
+   "example": "发个币，税 3%，团队业绩前三名分池",
+   "initData": ""
+  }
+ ]
+}

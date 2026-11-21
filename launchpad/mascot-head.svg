@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 120 165 165" width="165" height="165">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFEDA0"/>
+      <stop offset="0.45" stop-color="#FCD535"/>
+      <stop offset="1" stop-color="#E7B900"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE066"/>
+      <stop offset="1" stop-color="#DDAF00"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#FFD84D" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFD84D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="230" cy="300" rx="215" ry="245" fill="url(#glow)"/>
+
+  <!-- 腿 -->
+  <g stroke="#181A20" stroke-width="10" stroke-linecap="round" fill="none">
+    <path d="M196 434 v40"/>
+    <path d="M264 434 v40"/>
+  </g>
+
+  <!-- 鞋 -->
+  <g stroke="#181A20" stroke-width="10" stroke-linejoin="round" fill="#FCD535">
+    <path d="M150 512 q0 -30 30 -30 h30 q20 0 20 20 v10 q0 16 -16 16 h-48 q-16 0 -16 -16 z"/>
+    <path d="M230 512 q0 -30 30 -30 h30 q20 0 20 20 v10 q0 16 -16 16 h-48 q-16 0 -16 -16 z"/>
+  </g>
+  <g fill="#181A20" opacity=".8">
+    <rect x="166" y="510" width="56" height="9" rx="4.5"/>
+    <rect x="246" y="510" width="56" height="9" rx="4.5"/>
+  </g>
+
+  <!-- 手臂 -->
+  <g stroke="#181A20" stroke-width="10" stroke-linecap="round" fill="none">
+    <path d="M172 300 q-46 14 -60 56"/>
+    <path d="M288 300 q46 14 60 56"/>
+  </g>
+  <g stroke="#181A20" stroke-width="10" fill="#FCD535">
+    <circle cx="102" cy="368" r="23"/>
+    <circle cx="358" cy="368" r="23"/>
+  </g>
+
+  <!-- 身体：数字 1 -->
+  <g stroke="#181A20" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 底座 -->
+    <path d="M136 396 q0 -16 16 -16 h156 q16 0 16 16 v26 q0 16 -16 16 H152 q-16 0 -16 -16 z" fill="url(#base)"/>
+    <!-- 竖笔 -->
+    <path d="M172 398 V132 q0 -20 20 -20 h56 q20 0 20 20 v266 z" fill="url(#body)"/>
+    <!-- 顶部斜笔 -->
+    <path d="M174 158 L108 196 q-15 8 -6 22 l9 15 q8 14 24 6 L174 208 z" fill="url(#body)"/>
+  </g>
+
+  <!-- 高光 -->
+  <path d="M190 140 v230" stroke="#FFF9CE" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+  <path d="M150 392 v28" stroke="#FFF9CE" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+
+  <!-- 脸 -->
+  <g>
+    <ellipse cx="206" cy="196" rx="19" ry="23" fill="#fff" stroke="#181A20" stroke-width="7"/>
+    <ellipse cx="262" cy="196" rx="19" ry="23" fill="#fff" stroke="#181A20" stroke-width="7"/>
+    <g fill="#181A20">
+      <ellipse cx="210" cy="200" rx="9.5" ry="12"/>
+      <ellipse cx="266" cy="200" rx="9.5" ry="12"/>
+    </g>
+    <g fill="#fff">
+      <circle cx="213.5" cy="194" r="4"/>
+      <circle cx="269.5" cy="194" r="4"/>
+    </g>
+    <ellipse cx="192" cy="232" rx="13" ry="8" fill="#FF8C8C" opacity=".5"/>
+    <ellipse cx="278" cy="232" rx="13" ry="8" fill="#FF8C8C" opacity=".5"/>
+    <path d="M220 246 q14 15 30 0" stroke="#181A20" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

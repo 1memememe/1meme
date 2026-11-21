@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>关于 1meme · 机制与底线</title>
+<meta name="description" content="1meme.meme：AI 生成链上机制，底线写死在不可升级的底层。了解我们的架构、资金安全、11 条红线与测试体系。"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<style>
+:root{
+  --ink:#eaecef; --ink2:#ffffff; --gray:#848e9c; --line:rgba(255,255,255,.08);
+  --bg:#0b0e11; --soft:#181a20; --gold:#f0b90b; --gold2:#f0b90b;
+  --r:22px; --max:1020px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:17px; line-height:1.6; letter-spacing:-.011em;
+}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 32px}
+
+/* ---------- 顶栏 ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;backdrop-filter:saturate(180%) blur(20px);
+  background:rgba(11,14,17,.86);border-bottom:1px solid var(--line);
+}
+.nav .inner{max-width:var(--max);margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:17px;text-decoration:none}
+.logo .mark{width:26px;height:26px;border-radius:8px;background:var(--gold2);color:#0b0e11;display:grid;place-items:center;font-size:15px;font-weight:800}
+.nav .links{margin-left:auto;display:flex;gap:26px;font-size:14px}
+.nav .links a{color:var(--gray);text-decoration:none;transition:color .2s}
+.nav .links a:hover{color:var(--ink)}
+.lang-mini{display:inline-flex;gap:6px;margin-left:6px}
+.lang-mini a{color:var(--gray);text-decoration:none;font-size:13px;padding:2px 7px;border:1px solid var(--line);border-radius:7px}
+.lang-mini a:hover{color:var(--ink)}
+.nav .cta{text-decoration:none;font-size:14px;font-weight:700;background:var(--gold2);color:#0b0e11;padding:9px 18px;border-radius:999px;transition:transform .2s,opacity .2s}
+.nav .cta:hover{transform:translateY(-1px);opacity:.9}
+
+/* ---------- Hero ---------- */
+.hero{padding:120px 0 96px;text-align:center;position:relative;overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:-40% -20% auto;height:620px;
+  background:radial-gradient(60% 60% at 50% 30%,rgba(240,185,11,.13),rgba(0,0,0,0) 70%);
+  pointer-events:none;
+}
+.eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray);margin-bottom:22px}
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.06;letter-spacing:-.035em;font-weight:700;max-width:900px;margin:0 auto}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.sub{margin:26px auto 0;max-width:660px;color:var(--gray);font-size:19px;line-height:1.62}
+.scrollhint{margin-top:64px;color:#b0b0b6;font-size:12px;letter-spacing:.14em}
+
+/* ---------- 区块 ---------- */
+section{padding:104px 0;border-top:1px solid var(--line)}
+.sec-head{max-width:720px;margin:0 auto 56px;text-align:center}
+.sec-head .k{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.sec-head h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.028em;line-height:1.18;margin:14px 0 14px;font-weight:700}
+.sec-head p{color:var(--gray);font-size:16.5px}
+
+/* ---------- 架构图 ---------- */
+.arch{background:var(--soft);border-radius:32px;padding:64px 40px;margin:0 auto;max-width:900px}
+.arch .box{border-radius:18px;padding:26px 30px;position:relative}
+.kernel{background:#181a20;color:var(--ink);border:1px solid rgba(255,255,255,.08)}
+.kernel .tag{font-size:11px;letter-spacing:.14em;color:rgba(234,236,239,.55);text-transform:uppercase}
+.kernel h3{font-size:21px;margin:8px 0 14px;letter-spacing:-.02em}
+.kernel ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 26px;font-size:14.5px;color:rgba(234,236,239,.82)}
+.kernel li::before{content:"·";color:var(--gold2);margin-right:8px}
+.pin{position:absolute;right:-14px;top:26px;background: var(--bg);color:var(--ink);font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.hooks{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:22px 0;position:relative}
+.hooks::before{content:"";position:absolute;left:50%;top:0;bottom:50%;width:1px;background:var(--line)}
+.hooks span{background: var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--gray)}
+.mods{background: var(--bg);border:1px solid var(--line)}
+.mods .tag{font-size:11px;letter-spacing:.14em;color:var(--gray);text-transform:uppercase}
+.mods h3{font-size:21px;margin:8px 0 14px;letter-spacing:-.02em}
+.mods p{font-size:14.5px;color:var(--gray)}
+.arch .caption{text-align:center;color:var(--gray);font-size:13.5px;margin-top:28px}
+
+/* ---------- 三步流程 ---------- */
+.steps{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;gap:8px;align-items:stretch;max-width:1020px;margin:0 auto}
+.step{background: var(--bg);border:1px solid var(--line);border-radius:22px;padding:30px 28px;position:relative}
+.step .num{font-size:12px;letter-spacing:.18em;color:var(--gold);font-weight:700;margin-bottom:14px}
+.step h4{font-size:18px;letter-spacing:-.02em;margin-bottom:10px}
+.step p{font-size:14.5px;color:var(--gray);line-height:1.6}
+.step .say{margin-top:16px;font-size:12.5px;color:#9a9aa0;border-top:1px solid var(--line);padding-top:12px}
+.arrow{display:flex;align-items:center;justify-content:center;color:#c7c7cc;font-size:20px}
+.flow-note{text-align:center;color:var(--gray);font-size:15px;line-height:1.8;margin-top:44px}
+@media(max-width:880px){
+  .steps{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);height:24px}
+}
+/* ---------- 机制网格 ---------- */
+.mods-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mod-card{border:1px solid var(--line);border-radius:18px;padding:22px 22px 20px;background: var(--bg);transition:transform .25s,box-shadow .25s,border-color .25s}
+.mod-card:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,0,0,.07);border-color:rgba(0,0,0,.16)}
+.mod-card .ico{font-size:20px;margin-bottom:12px;display:block}
+.mod-card h4{font-size:16px;letter-spacing:-.01em;margin-bottom:6px}
+.mod-card p{font-size:13.5px;color:var(--gray);line-height:1.55}
+.mod-note{text-align:center;color:var(--gray);font-size:13.5px;margin-top:28px}
+
+/* ---------- 安全保障 ---------- */
+.safety{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.safe-card{background:var(--soft);border-radius:22px;padding:32px}
+.safe-card h4{font-size:17.5px;margin-bottom:10px;letter-spacing:-.015em}
+.safe-card p{color:var(--gray);font-size:14.5px;line-height:1.65}
+.safe-card .proof{margin-top:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#8a8a8f;word-break:break-all}
+
+/* ---------- 红线 ---------- */
+.redlines{background:#141619;color:var(--ink);border:1px solid rgba(255,255,255,.08);border-radius:32px;padding:64px 56px;margin-top:8px}
+.redlines h3{font-size:clamp(24px,3vw,32px);letter-spacing:-.025em;margin-bottom:10px}
+.redlines .lead{color:rgba(234,236,239,.62);font-size:15px;margin-bottom:36px}
+.rl-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+.rl{display:flex;gap:14px;padding:15px 0;border-top:1px solid rgba(255,255,255,.1);font-size:14.5px}
+.rl b{color:var(--gold2);font-weight:600;min-width:26px}
+.rl span{color:rgba(234,236,239,.82)}
+
+/* ---------- 测试 ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:8px}
+.stat{background:var(--soft);border-radius:20px;padding:26px 24px;text-align:center}
+.stat .n{font-size:34px;font-weight:700;letter-spacing:-.03em}
+.stat .n small{font-size:15px;color:var(--gray);font-weight:500;margin-left:3px}
+.stat .l{font-size:13px;color:var(--gray);margin-top:6px}
+.test-notes{margin-top:34px;display:grid;gap:12px;max-width:760px;margin-left:auto;margin-right:auto}
+.tn{display:flex;gap:14px;font-size:14.5px;color:var(--ink2);background:var(--soft);border-radius:16px;padding:16px 20px}
+.tn b{color:var(--gold);font-weight:600;min-width:70px}
+
+/* ---------- 诚实披露 ---------- */
+.honest{max-width:760px;margin:0 auto}
+.honest .item{padding:22px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:180px 1fr;gap:24px}
+.honest .item:first-child{border-top:none}
+.honest .item h4{font-size:15px}
+.honest .item p{color:var(--gray);font-size:14.5px}
+
+/* ---------- 愿景 ---------- */
+.vision{text-align:center;padding:120px 0}
+.vision blockquote{font-size:clamp(24px,3.4vw,38px);line-height:1.3;letter-spacing:-.03em;font-weight:700;max-width:840px;margin:0 auto}
+.vision blockquote em{font-style:normal;color:var(--gold)}
+.vision p{color:var(--gray);margin-top:26px;font-size:16px}
+
+/* ---------- 页脚 ---------- */
+footer{border-top:1px solid var(--line);padding:44px 0;color:var(--gray);font-size:13px}
+footer .inner{max-width:var(--max);margin:0 auto;padding:0 32px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--gray);text-decoration:none;margin-left:auto}
+footer a:hover{color:var(--ink)}
+
+/* ---------- 动效 ---------- */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+@media(max-width:880px){
+  .kernel ul{grid-template-columns:1fr}
+  .mods-grid{grid-template-columns:1fr 1fr}
+  .safety{grid-template-columns:1fr}
+  .rl-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .honest .item{grid-template-columns:1fr;gap:6px}
+  .redlines{padding:44px 28px}
+  section{padding:76px 0}
+  .nav .links{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="inner">
+    <a class="logo" href="/"><span class="mark">1</span>1meme.meme</a>
+    <nav class="links">
+      <a href="/#/create">发币</a>
+      <a href="/#/">所有代币</a>
+      <a href="/docs.html">文档</a>
+      <a href="/about.html" style="color:var(--ink);font-weight:600">关于</a>
+      <span class="lang-mini">
+        <a href="javascript:;" onclick="window.setLang('zh-CN')">中</a>
+        <a href="javascript:;" onclick="window.setLang('en')">EN</a>
+      </span>
+    </nav>
+    <a class="cta" href="/#/create">开始发币</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow reveal">1meme · 我们在做什么</div>
+    <h1 class="reveal">机制可以<em>百花齐放</em>，<br/>底线必须<em>一成不变</em>。</h1>
+    <p class="sub reveal">人人可以在 meme 市场创业。<br/>不需要程序员，不需要写代码——说出你的玩法，AI 完成机制设定；<br/>而所有红线，写死在不可升级、不可修改的底层。</p>
+    <div class="scrollhint reveal">向下滚动</div>
+  </div>
+</header>
+
+<!-- 定位：人人可创业 -->
+<section id="anyone" style="background:var(--soft);border-top:none">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="k">For everyone</div>
+      <h2>一句话，就是一套机制。</h2>
+      <p>复杂的机制设计，以前需要一个程序员团队。<br/>现在你只需要把它说清楚。</p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="num">01</div>
+        <h4>用文字表达需求</h4>
+        <p>"发个币，税 2%，每 2 笔开一次奖，奖池全给中奖的人。"</p>
+        <div class="say">随便说，用你自己的话</div>
+      </div>
+      <div class="arrow reveal">→</div>
+      <div class="step reveal">
+        <div class="num">02</div>
+        <h4>AI 拼装机制并审查</h4>
+        <p>从 308 个已上链的机制模块里挑出你要的玩法（每币最多 4 个），同时逐条核对 6 条红线，生成审查报告。</p>
+        <div class="say">不写代码，不选模板</div>
+      </div>
+      <div class="arrow reveal">→</div>
+      <div class="step reveal">
+        <div class="num">03</div>
+        <h4>链上发币，规则写死</h4>
+        <p>一键部署，10 秒完成。机制上链即终局——税率、分配、红线，任何人无法再改。</p>
+        <div class="say">发完就是发完了</div>
+      </div>
+    </div>
+
+    <p class="flow-note reveal">一个人，一句话，一套完整的代币经济。<br/>这是我们认为 meme 市场本该有的样子。</p>
+  </div>
+</section>
+
+<!-- 架构 -->
+<section id="arch">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="k">Architecture</div>
+      <h2>底层不动，机制可换。</h2>
+      <p>平台所有代币共用同一个内核；玩法是挂在钩子上的外置模块。想加新机制？加模块，碰不到底层。</p>
+    </div>
+
+    <div class="arch reveal">
+      <div class="box kernel">
+        <div class="pin">永远不动</div>
+        <div class="tag">底层 · 平台所有</div>
+        <h3>KernelBase</h3>
+        <ul>
+          <li>曲线定价</li>
+          <li>税收分配</li>
+          <li>毕业建池</li>
+          <li>LP 打黑洞</li>
+          <li>不可改</li>
+          <li>卖出永远可用</li>
+          <li>无 owner 提款</li>
+          <li>无升级开关</li>
+        </ul>
+      </div>
+
+      <div class="hooks">
+        <span>onTax</span><span>onBuy</span><span>onSell</span><span>onGraduated</span>
+      </div>
+
+      <div class="box mods">
+        <div class="pin" style="background:#f0b90b;color:#0b0e11">可以加，可以换</div>
+        <div class="tag">机制层 · 外置模块</div>
+        <h3>12 个模块随你组合</h3>
+        <p>分红 · 抽奖 · 回购 · 排行榜 · 创作者分成 · 里程碑 · 慈善 · 早期买家 · 幸运区块 · 价格里程碑 · 持有打卡 · 交易量排行</p>
+      </div>
+      <div class="caption">模块的钩子只允许代币合约本身调用——外部无法伪造买家、权重或中奖者。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 机制 -->
+<section id="modules">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="k">Mechanisms</div>
+      <h2>用一句话描述玩法，AI 拼出机制。</h2>
+      <p>不写代码，不选模板。你说"税 2%，每 2 笔开奖"，链上就真的长成这样。</p>
+    </div>
+
+    <div class="mods-grid">
+      <div class="mod-card reveal"><span class="ico">💰</span><h4>持币分红</h4><p>税收按持仓比例分给持有人，随时领取。</p></div>
+      <div class="mod-card reveal"><span class="ico">🎰</span><h4>抽奖</h4><p>每 N 笔买入从真实买家名单里开奖一次，奖池全给中奖者。</p></div>
+      <div class="mod-card reveal"><span class="ico">🔥</span><h4>回购销毁</h4><p>税池攒够就自动回购代币并打进黑洞。</p></div>
+      <div class="mod-card reveal"><span class="ico">🏆</span><h4>排行榜</h4><p>链上记录买家与成交量，可做榜单活动。</p></div>
+      <div class="mod-card reveal"><span class="ico">👤</span><h4>创作者分成</h4><p>交易税的一部分直接付给创建者，链上自动结算。</p></div>
+      <div class="mod-card reveal"><span class="ico">🎯</span><h4>里程碑</h4><p>募资每过一个档位记录一次，供前端播报。</p></div>
+      <div class="mod-card reveal"><span class="ico">💚</span><h4>慈善</h4><p>税收自动捐给创建者指定的地址，拒收则退回创建者。</p></div>
+      <div class="mod-card reveal"><span class="ico">🥇</span><h4>早期买家</h4><p>前 N 名买家按名次权重分税池，奖励最早相信的人。</p></div>
+      <div class="mod-card reveal"><span class="ico">🍀</span><h4>幸运区块</h4><p>每 N 个区块开奖一次，中奖那笔把奖池全退给买家。</p></div>
+      <div class="mod-card reveal"><span class="ico">📈</span><h4>价格里程碑</h4><p>价格涨到目标倍数触发彩蛋，奖池发给触发那笔的买家。</p></div>
+      <div class="mod-card reveal"><span class="ico">📅</span><h4>持有打卡</h4><p>连续持有满 N 天，按持仓量领取税池分红。</p></div>
+      <div class="mod-card reveal"><span class="ico">🏅</span><h4>交易量排行</h4><p>毕业时按累计交易量比例分配奖池。</p></div>
+    </div>
+    <p class="mod-note reveal">308 个机制模块已上链登记（v2.1 注册表）· 每币最多组合 4 个 · 新模块按同一套流程加入</p>
+  </div>
+</section>
+
+<!-- 资金安全 -->
+<section id="safety">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="k">Fund safety</div>
+      <h2>你的钱，只在你自己的钱包里。</h2>
+      <p>平台不托管、不碰私钥、合约没有提款权限。这不是承诺，是代码结构决定的。</p>
+    </div>
+
+    <div class="safety">
+      <div class="safe-card reveal">
+        <h4>① 平台无法动用你的资产</h4>
+        <p>代币合约没有 owner、没有提款函数、没有暂停开关。任何人都无法把用户的钱转走——包括我们自己。</p>
+      </div>
+      <div class="safe-card reveal">
+        <h4>② 毕业池的流动性永久锁死</h4>
+        <p>募满毕业那一刻，LP 凭证直接铸给黑洞地址 0xdead。想撤池子必须持有 LP，而没有人能控制黑洞。</p>
+        <div class="proof">主网实测：0.059 BNB 已锁进 0xdead，平台自己也取不出</div>
+      </div>
+      <div class="safe-card reveal">
+        <h4>③ 模块不能伪造任何人</h4>
+        <p>每个模块的钩子都校验调用者必须是代币合约本身。外部地址无法把自己塞进买家名单、无法伪造交易量、无法操纵开奖。</p>
+        <div class="proof">主网实测：任意地址调用模块 → revert "only token"</div>
+      </div>
+      <div class="safe-card reveal">
+        <h4>④ AI 出机制，同时出审查报告</h4>
+        <p>每次 AI 生成后，系统会对照 6 条红线逐条检查：能否增发、税率是否可改、有无黑名单、LP 是否锁死……结论直接显示在创建页。</p>
+        <div class="proof">审查层是确定性代码，不是 AI 自己的判断</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 底线 -->
+<section id="bottomlines">
+  <div class="wrap">
+    <div class="redlines reveal">
+      <h3>11 条不可逾越的底线</h3>
+      <p class="lead">任何代币、任何机制、任何组合，都必须同时满足。写死在合约里，不可协商。</p>
+      <div class="rl-grid">
+        <div class="rl"><b>01</b><span>不可增发，总量恒定 10 亿</span></div>
+        <div class="rl"><b>02</b><span>税率 ≤ 10%，创建后不可修改</span></div>
+        <div class="rl"><b>03</b><span>没有暂停交易的功能</span></div>
+        <div class="rl"><b>04</b><span>没有黑名单、不能禁止任何人买卖</span></div>
+        <div class="rl"><b>05</b><span>没有升级开关，代码部署即终局</span></div>
+        <div class="rl"><b>06</b><span>卖出永远可用，不存在貔貅</span></div>
+        <div class="rl"><b>07</b><span>毕业流动性永久锁进 0xdead</span></div>
+        <div class="rl"><b>08</b><span>税收分成合计必须等于 100%</span></div>
+        <div class="rl"><b>09</b><span>创建者首买上限 5%</span></div>
+        <div class="rl"><b>10</b><span>所有代币地址尾号 1111</span></div>
+        <div class="rl"><b>11</b><span>合约未经第三方审计时，必须如实披露</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 测试 -->
+<section id="testing">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="k">How we test</div>
+      <h2>每一条承诺，都在链上验证过。</h2>
+      <p>我们不靠"相信我们"，我们靠可复现的测试记录。</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat reveal"><div class="n">92<small>个</small></div><div class="l">自动化测试用例</div></div>
+      <div class="stat reveal"><div class="n">12<small>个</small></div><div class="l">机制模块主网实证</div></div>
+      <div class="stat reveal"><div class="n">84<small>组</small></div><div class="l">已登记组合</div></div>
+      <div class="stat reveal"><div class="n">2<small>次</small></div><div class="l">主网毕业实测</div></div>
+    </div>
+
+    <div class="test-notes">
+      <div class="tn reveal"><b>测试网</b><span>所有机制先在 BSC 测试网全量验证（免费、可反复），通过后才进主网。</span></div>
+      <div class="tn reveal"><b>毕业实测</b><span>真金白银跑过毕业：募满 → LP 进 0xdead → Pancake 池子可交易，全过程留档。</span></div>
+      <div class="tn reveal"><b>权限实测</b><span>从外部地址直接调用模块钩子，被链上拒绝——证明没人能伪造买家。</span></div>
+      <div class="tn reveal"><b>测试台账</b><span>每个模块的测试结论都记录在案，新模块只测新的，不重复、不遗漏。</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 诚实披露 -->
+<section id="honest">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="k">Honest disclosure</div>
+      <h2>我们不假装完美。</h2>
+      <p>以下是你应该知道、而很多平台不会告诉你的。</p>
+    </div>
+    <div class="honest">
+      <div class="item reveal"><h4>合约未经第三方审计</h4><p>我们做了大量自动化测试与主网实测，但没有花钱请审计公司。大额资金入场前，请以小额参与或等待审计完成。</p></div>
+      <div class="item reveal"><h4>5% 首买上限只是减速带</h4><p>它只限制创建者地址本身。创建者用小号买，链上无法识别。页面会如实展示创建者买入量，供你自己判断。</p></div>
+      <div class="item reveal"><h4>抽奖使用链上伪随机数</h4><p>仅供娱乐，理论上可被矿工或机器人影响。不要把它当彩票投资。</p></div>
+      <div class="item reveal"><h4>已发出的代币不可升级</h4><p>这意味着我们连自己的 bug 也修不了。所以每个模块上线前，都必须跑完测试网全量验证。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 愿景 -->
+<section class="vision" id="vision" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <blockquote class="reveal">让每一个想法，<br/>都能长成<em>自己的机制</em>。</blockquote>
+    <p class="reveal">机制库会从 12 个长到几十个、上百个。<br/>有一天 AI 会自己写新模块——但每一行代码，都要先过那道测试闸门。</p>
+  </div>
+</section>
+
+<footer>
+  <div class="inner">
+    <span>1meme.meme · BSC</span>
+    <a href="/#/create">发币 →</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach(function(e){ e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(function(e){ io.observe(e); });
+  // 兜底：3 秒后仍未触发的元素直接显示，绝不留白
+  setTimeout(function(){ els.forEach(function(e){ e.classList.add('in'); }); }, 3000);
+})();
+</script>
+<script src="i18n.js?v=323"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  window.applyI18n && window.applyI18n();
+});
+</script>
+</body>
+</html>

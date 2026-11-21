@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>1meme 能力组合架构设计</title>
+<style>
+@page { size: A4; margin: 18mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, "PingFang SC", "Songti SC", sans-serif; color:#181A20; font-size: 11pt; line-height: 1.75; margin:0; }
+.cover { background:#FCD535; border:3px solid #181A20; border-radius:16px; padding:26px 30px; margin-bottom:26px; }
+.cover h1 { font-size: 26pt; margin:0 0 6px; letter-spacing:-1px; }
+.cover .sub { font-size: 12pt; color:#4a3f10; }
+.cover .meta { margin-top:14px; font-size:9.5pt; color:#5c4f1e; }
+h2 { font-size: 15pt; margin: 28px 0 10px; padding-left:10px; border-left:6px solid #F0B90B; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 18px 0 6px; }
+p { margin: 8px 0; }
+table { width:100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 9.8pt; page-break-inside: avoid; }
+th { background:#181A20; color:#FCD535; text-align:left; padding:7px 9px; font-weight:600; }
+td { border-bottom:1px solid #e6dcc0; padding:7px 9px; vertical-align: top; }
+tr:nth-child(even) td { background:#FFFBEA; }
+.box { border:2px solid #181A20; border-radius:10px; padding:12px 16px; margin:12px 0; background:#fffdf3; page-break-inside: avoid; }
+.box.warn { background:rgba(246,70,93,.10); border-color:rgba(246,70,93,.55); color:#ffb3bd; }
+.box.ok { background:#F1FBF5; border-color:#0ECB81; }
+pre { background:#181A20; color:#FCD535; padding:14px 16px; border-radius:10px; font-size:9pt; line-height:1.5; overflow-x:auto; page-break-inside: avoid; white-space:pre-wrap; }
+ul, ol { margin:8px 0 8px 22px; padding:0; }
+li { margin:4px 0; }
+.small { font-size:9pt; color:#6b5e2a; }
+.tag { display:inline-block; background:#181A20; color:#FCD535; font-size:8.5pt; padding:2px 8px; border-radius:999px; margin-right:6px; }
+.pb { page-break-before: always; }
+</style></head><body>
+
+<div class="cover">
+  <h1>1meme · 能力组合架构设计</h1>
+  <div class="sub">让不会写代码的人，也能创造一种新的发币玩法</div>
+  <div class="meta">版本 v0.1 · 2026-11-02 · 全文无代码 · 阅读约 12 分钟</div>
+</div>
+
+<h2>一、一句话说清楚</h2>
+<p><b>把发币玩法拆成一块块积木，用户用一句话描述想法，AI 把想法翻译成"用哪几块积木 + 参数是多少"，系统检查没问题后一键部署。</b></p>
+<p>AI <b>不写代码</b>，只做翻译和检查。代码是平台预先写好、审过的积木。</p>
+
+<h2>二、现在 vs 未来</h2>
+<table>
+<tr><th style="width:22%">对比项</th><th>现在的 1meme</th><th>你想要的 1meme</th></tr>
+<tr><td>玩法数量</td><td>1 种（固定曲线）</td><td>无限组合</td></tr>
+<tr><td>谁能创造</td><td>只有平台方</td><td>任何用户</td></tr>
+<tr><td>创造方式</td><td>改代码、重新部署</td><td>说一句话</td></tr>
+<tr><td>上线时间</td><td>几天</td><td>几分钟</td></tr>
+<tr><td>核心资产</td><td>一个工厂合约</td><td>一套积木库 + 组合规则</td></tr>
+</table>
+
+<h2>三、核心变化：从"模板"到"积木"</h2>
+<p>你举的例子正好说明问题：用户要「买 1%、卖 1%，30% 回购销毁、30% 销毁、40% 分红」。</p>
+<p>如果按"模板"想，你会发现题库永远不够——因为用户不是在选模板，是在<b>组合能力</b>。</p>
+<pre>用户的想法的本质
+├── 能力 A：收交易税          参数：买 1%、卖 1%
+├── 能力 B：手续费按比例拆分   参数：任意多个去向，加起来 = 100%
+├── 能力 C：回购销毁          参数：占 30%
+├── 能力 D：销毁              参数：占 30%
+└── 能力 E：分红              参数：占 40%</pre>
+<p>所以系统里没有"回购销毁模板"，只有「税 → 拆分 → 若干去向」这条路，去向可以插不同的积木。</p>
+
+<h3>积木清单（第一批）</h3>
+<table>
+<tr><th style="width:24%">积木</th><th style="width:36%">它做什么</th><th>状态</th></tr>
+<tr><td>交易税</td><td>买/卖时扣一定比例手续费</td><td>已有</td></tr>
+<tr><td>费用拆分</td><td>把收到的手续费按比例分给多个去处</td><td>待建</td></tr>
+<tr><td>销毁</td><td>直接烧掉代币，总量减少</td><td>待建</td></tr>
+<tr><td>回购销毁</td><td>拿钱去市场买币，买完烧掉</td><td>待建</td></tr>
+<tr><td>分红</td><td>按持仓比例分给持有人</td><td>待建（最难）</td></tr>
+<tr><td>金库</td><td>钱存进一个地址，项目方以后用</td><td>待建</td></tr>
+<tr><td>锁仓释放</td><td>创建者的币分几个月慢慢解锁</td><td>待建</td></tr>
+<tr><td>反狙击</td><td>开盘前 N 秒买入多收税</td><td>待建</td></tr>
+</table>
+<p class="small">说明：积木越少，能组合出的玩法越少；但每加一块，都必须是审过的代码。</p>
+
+<h2 class="pb">四、系统怎么跑</h2>
+<pre>用户输入一句话
+      │
+      ▼
+┌─────────────────────────┐
+│  AI 翻译层               │  把中文 → 结构化配置
+│  （只输出配置，不写代码） │
+└───────────┬─────────────┘
+            ▼
+┌─────────────────────────┐
+│  校验器                  │  ① 参数合法吗（比例加起来=100%？）
+│                         │  ② 用到的积木都存在吗
+│                         │  ③ 组合起来会不会冲突
+└───────────┬─────────────┘
+            ▼ 通过
+┌─────────────────────────┐
+│  部署器                  │  按配置组装合约 → 上链
+└───────────┬─────────────┘
+            ▼
+        代币上线
+
+不通过 → 明确告诉用户「缺哪块积木」，不硬套</pre>
+
+<h2>五、一个完整例子</h2>
+<h3>1）用户说的话</h3>
+<div class="box">「我想要买收 1%、卖收 1%，收到的手续费里 30% 拿去回购销毁，30% 直接销毁，40% 分给持币的人。」</div>
+
+<h3>2）AI 翻译出来的配置（这是给系统看的，不是代码）</h3>
+<table>
+<tr><th style="width:30%">项目</th><th>值</th></tr>
+<tr><td>模式</td><td>曲线交易 + 交易税</td></tr>
+<tr><td>买入税</td><td>1%</td></tr>
+<tr><td>卖出税</td><td>1%</td></tr>
+<tr><td>手续费去向</td><td>回购销毁 30% / 销毁 30% / 分红 40%</td></tr>
+<tr><td>总量</td><td>10 亿（默认）</td></tr>
+<tr><td>毕业线</td><td>15 BNB（默认）</td></tr>
+</table>
+
+<h3>3）系统自动检查</h3>
+<table>
+<tr><th style="width:38%">检查项</th><th style="width:14%">结果</th><th>不通过会怎样</th></tr>
+<tr><td>三个去向加起来是 100%</td><td>✅</td><td>提示"比例之和不等于 100%"</td></tr>
+<tr><td>分红积木存在吗</td><td>✅</td><td>提示"暂不支持分红，已记录需求"</td></tr>
+<tr><td>回购需要交易通道</td><td>✅ 走 Pancake</td><td>提示"回购功能暂不可用"</td></tr>
+<tr><td>税率是否过高（超过 10%）</td><td>✅ 1%</td><td>高税率要二次确认，防止误设</td></tr>
+<tr><td>是否包含诈骗能力</td><td>✅ 不含</td><td>直接拒绝（见第六节）</td></tr>
+</table>
+
+<h3>4）分红这块的三个技术坑（必须提前解决）</h3>
+<table>
+<tr><th style="width:30%">坑</th><th>后果</th><th>解决</th></tr>
+<tr><td>谁是持有人</td><td>要维护名单，gas 爆炸</td><td>用"按持仓自动分配"或"累积后自己领"</td></tr>
+<tr><td>交易池也持仓</td><td>分红被池子吃掉，钱卡死</td><td>把交易对地址排除在分红名单外</td></tr>
+<tr><td>小额持仓</td><td>分红不够付 gas，永远领不到</td><td>设最低门槛，或累积到一定数额再发</td></tr>
+</table>
+
+<h2 class="pb">六、AI 的边界：什么做、什么不做</h2>
+<div class="box ok">
+<b>AI 会做</b>
+<ul>
+<li>把你的中文翻译成"用哪些积木 + 参数是多少"</li>
+<li>检查参数是否合法、组合是否冲突</li>
+<li>告诉你预估创建费和上线时间</li>
+</ul>
+</div>
+<div class="box warn">
+<b>AI 不会做（也永远不该做）</b>
+<ul>
+<li><b>不生成新的合约代码</b>：生成的代码约 45% 带缺陷，等于拿用户的钱赌博</li>
+<li><b>不承诺"绝对安全"</b>：没人能保证，包括审计公司</li>
+<li><b>不做诈骗功能</b>：只能买不能卖（貔貅）、隐藏增发、黑名单冻结、可随时改税——这些一律拒绝</li>
+</ul>
+</div>
+<p><b>为什么拒绝诈骗功能？</b>不只是道德问题。用户用你的平台做貔貅盘，受害者报警，平台是第一责任人。<b>这条红线保护的是你自己。</b></p>
+
+<h2>七、安全三道闸门</h2>
+<table>
+<tr><th style="width:14%">闸门</th><th style="width:34%">做什么</th><th>挡掉什么</th></tr>
+<tr><td>第一道<br/>配置校验</td><td>比例是否等于 100%、参数范围、禁用能力</td><td>低级错误、诈骗配置</td></tr>
+<tr><td>第二道<br/>模拟测试</td><td>在测试网自动跑 50 笔：买、卖、毕业、极端值</td><td>部署失败、买卖卡死</td></tr>
+<tr><td>第三道<br/>公示期</td><td>新组合上线前公示 24 小时</td><td>用户来不及反应就被割</td></tr>
+</table>
+<p class="small">已经验证过的组合（比如"税 + 销毁"）可以跳过第三道，直接上线；新组合必须走完三道。</p>
+
+<h2>八、三阶段路线图</h2>
+<table>
+<tr><th style="width:12%">阶段</th><th style="width:20%">时间</th><th style="width:34%">做什么</th><th>目标</th></tr>
+<tr><td>一</td><td>现在 → 4 周</td><td>积木库（税 / 拆分 / 销毁 / 金库）+ 一句话解析 + 部署</td><td>能组合出 10 种玩法</td></tr>
+<tr><td>二</td><td>1–2 个月</td><td>回购销毁 / 分红 / 反狙击 + 模拟测试 + 公示期</td><td>覆盖 80% 的常见想法</td></tr>
+<tr><td>三</td><td>3 个月后</td><td>开放"提交新积木"，平台审核后入库；引入第三方审计</td><td>玩法由社区共同创造</td></tr>
+</table>
+
+<h2>九、钱从哪来</h2>
+<table>
+<tr><th style="width:30%">收入项</th><th>说明</th></tr>
+<tr><td>创建费</td><td>每次发币 0.001 BNB，可随复杂度上调</td></tr>
+<tr><td>交易手续费</td><td>买卖各 1%，目前全部进平台钱包</td></tr>
+<tr><td>高级模式</td><td>用到分红、回购等复杂积木的模式，收更高创建费</td></tr>
+</table>
+<p class="small">成本：每次部署合约约 0.0003–0.0006 BNB 的 gas，由发币用户承担。</p>
+
+<h2>十、风险清单</h2>
+<table>
+<tr><th style="width:16%">类型</th><th style="width:40%">风险</th><th>应对</th></tr>
+<tr><td>技术</td><td>积木组合出没预料到的漏洞</td><td>只做审过的积木；新组合必须测试网跑通</td></tr>
+<tr><td>经济</td><td>分红 / 回购被套利，池子被抽干</td><td>参数上限校验 + 上线前小额实测</td></tr>
+<tr><td>合规</td><td><b>分红型代币在多数地区可能被认定为证券</b></td><td>不承诺收益、不宣传"投资回报"、必要时限制地区</td></tr>
+<tr><td>信任</td><td>用户生成貔貅盘，平台背锅</td><td>禁用诈骗能力 + 黑名单 + 举报下架</td></tr>
+<tr><td>运营</td><td>没人来发币</td><td>先做 3–5 个示范模式，自己先发</td></tr>
+</table>
+
+<h2 class="pb">十一、需要你拍板的 5 件事</h2>
+<table>
+<tr><th style="width:8%">#</th><th style="width:44%">问题</th><th>我的建议</th></tr>
+<tr><td>1</td><td>第一批做哪几块积木？</td><td>税、拆分、销毁、金库（4 块，最快出效果）</td></tr>
+<tr><td>2</td><td>分红要不要现在做？</td><td>先不做，坑最多，等第二批</td></tr>
+<tr><td>3</td><td>新组合上线要不要公示 24 小时？</td><td>要，能救你很多麻烦</td></tr>
+<tr><td>4</td><td>复杂模式创建费怎么定？</td><td>基础 0.001，含分红的 0.01</td></tr>
+<tr><td>5</td><td>要不要禁止"只能买不能卖"？</td><td><b>必须禁</b>，这是红线</td></tr>
+</table>
+
+<div class="box">
+<b>下一步</b>：你确认这份方向后，我按"第一阶段"做出第一个能点的 demo——
+页面上输入一句话，显示"匹配到哪几块积木、参数是多少、预计多少钱"，点确认就能发币。
+<b>你先点一遍，再决定要不要继续。</b>
+</div>
+
+<p class="small" style="margin-top:26px">1meme · 内部设计文档 · 所有结论以链上可验证数据为准</p>
+</body></html>
