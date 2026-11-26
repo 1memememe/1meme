@@ -75,7 +75,11 @@ node 1meme-cli.mjs launch --json '{"name":"<币名>","symbol":"<符号>","desc":
    ```bash
    node 1meme-cli.mjs check --json '{"modules":[{"id":"dividend"},{"id":"jackpot","params":{"n":20}}],"tax":{"buyTaxBps":200,"sellTaxBps":200,"dividendBps":5000,"jackpotBps":5000}}'
    ```
-   返回 `✅ 组合可用` 才继续；有 `✗` 就按提示改。
+   返回 `✅ 组合可用` 才继续；有 `✗` 就按提示改；有 `!` 警告要主动跟用户说明（尤其是"同类模块冲突""税为 0 但挂了模块"）。
+
+   校验规则（服务端会拦）：模块必须存在且不能重复；最多 4 个；税率 0–10%；税收分配合计 ≤100%；
+   需要参数的模块必须给参数（`n` 整数 / `addr` 地址 / `addr+value`）；`n` 太小（<5）会警告 gas 偏高；
+   同一类别挂 2 个会警告（会抢同一个税池）。
 6. 用户选定 → 用「发币流程」里的 launch 命令发币。
 
 ### 设计原则（给组合打分用）

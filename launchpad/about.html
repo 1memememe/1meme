@@ -259,8 +259,8 @@ footer a:hover{color:var(--ink)}
       <div class="box mods">
         <div class="pin" style="background:#f0b90b;color:#0b0e11">可以加，可以换</div>
         <div class="tag">机制层 · 外置模块</div>
-        <h3>12 个模块随你组合</h3>
-        <p>分红 · 抽奖 · 回购 · 排行榜 · 创作者分成 · 里程碑 · 慈善 · 早期买家 · 幸运区块 · 价格里程碑 · 持有打卡 · 交易量排行</p>
+        <h3>300+ 个模块随你组合</h3>
+        <p>分红 · 抽奖 · 回购 · 排行榜 · 创作者分成 · 里程碑 · 慈善 · 早期买家 · 幸运区块 · 价格里程碑 · 持有打卡 · 交易量排行 …… 机制库还在持续更新</p>
       </div>
       <div class="caption">模块的钩子只允许代币合约本身调用——外部无法伪造买家、权重或中奖者。</div>
     </div>
@@ -273,7 +273,7 @@ footer a:hover{color:var(--ink)}
     <div class="sec-head reveal">
       <div class="k">Mechanisms</div>
       <h2>用一句话描述玩法，AI 拼出机制。</h2>
-      <p>不写代码，不选模板。你说"税 2%，每 2 笔开奖"，链上就真的长成这样。</p>
+      <p>不写代码，不选模板。你说"税 2%，每 2 笔开奖"，链上就真的长成这样。<br/>下面只是最常用的 12 个，完整机制库请进「模块图鉴」。</p>
     </div>
 
     <div class="mods-grid">
@@ -290,7 +290,10 @@ footer a:hover{color:var(--ink)}
       <div class="mod-card reveal"><span class="ico">📅</span><h4>持有打卡</h4><p>连续持有满 N 天，按持仓量领取税池分红。</p></div>
       <div class="mod-card reveal"><span class="ico">🏅</span><h4>交易量排行</h4><p>毕业时按累计交易量比例分配奖池。</p></div>
     </div>
-    <p class="mod-note reveal">308 个机制模块已上链登记（v2.1 注册表）· 每币最多组合 4 个 · 新模块按同一套流程加入</p>
+    <p class="mod-note reveal">机制模块已全部上链登记（v2.1 注册表）· 每币最多组合 4 个 · 新模块按同一套流程加入，机制库持续更新</p>
+    <p class="reveal" style="text-align:center;margin-top:18px">
+      <a class="btn primary" href="/modules.html">查看全部机制模块 →</a>
+    </p>
   </div>
 </section>
 
@@ -360,10 +363,10 @@ footer a:hover{color:var(--ink)}
     </div>
 
     <div class="stats">
-      <div class="stat reveal"><div class="n">92<small>个</small></div><div class="l">自动化测试用例</div></div>
-      <div class="stat reveal"><div class="n">12<small>个</small></div><div class="l">机制模块主网实证</div></div>
-      <div class="stat reveal"><div class="n">84<small>组</small></div><div class="l">已登记组合</div></div>
-      <div class="stat reveal"><div class="n">2<small>次</small></div><div class="l">主网毕业实测</div></div>
+      <div class="stat reveal"><div class="n">410<small>个</small></div><div class="l">自动化测试用例</div></div>
+      <div class="stat reveal"><div class="n">308<small>个</small></div><div class="l">机制模块主网登记</div></div>
+      <div class="stat reveal"><div class="n">372,574,587<small>种</small></div><div class="l">可组合玩法</div></div>
+      <div class="stat reveal"><div class="n">3<small>次</small></div><div class="l">主网毕业实测</div></div>
     </div>
 
     <div class="test-notes">
@@ -396,7 +399,17 @@ footer a:hover{color:var(--ink)}
 <section class="vision" id="vision" style="border-top:1px solid var(--line)">
   <div class="wrap">
     <blockquote class="reveal">让每一个想法，<br/>都能长成<em>自己的机制</em>。</blockquote>
-    <p class="reveal">机制库会从 12 个长到几十个、上百个。<br/>有一天 AI 会自己写新模块——但每一行代码，都要先过那道测试闸门。</p>
+    <p class="reveal">机制库已经从最初的 12 个长到 300 多个，而且还在往上加。<br/>有一天 AI 会自己写新模块——但每一行代码，都要先过那道测试闸门。</p>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap">
+    <h2>团队 · 1meme Labs</h2>
+    <p class="reveal lead">1meme Labs 是一个由 <b>1 名创始成员 + AI 协作</b>组成的独立开发团队。</p>
+    <p class="reveal">成员独立完成了平台全部环节：v2.1 内核与 308 个机制模块的设计与实现、Agent ID 发币链路（AgentLauncher / GateController）、前端与 AI 技能包（skill.md + CLI），以及主网部署与 BscScan 验证。</p>
+    <p class="reveal">我们的判断是：AI 已经能承担大量工程工作，真正稀缺的是「想出好玩机制」的人——所以我们把平台做成「让一个人也能造产品」的样子。</p>
+    <p class="reveal quote">不懂代码，不代表做不出软件。<br/>把需求讲清楚、把细节磨到位、把功能测扎实——一样能把东西做出来。</p>
   </div>
 </section>
 
@@ -421,7 +434,7 @@ footer a:hover{color:var(--ink)}
   setTimeout(function(){ els.forEach(function(e){ e.classList.add('in'); }); }, 3000);
 })();
 </script>
-<script src="i18n.js?v=323"></script>
+<script src="i18n.js?v=375"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   window.applyI18n && window.applyI18n();

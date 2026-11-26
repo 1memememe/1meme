@@ -1,0 +1,258 @@
+// NOVA Launchpad 前端 v2
+const CFG = { factory: window.NOVA_FACTORY, chainId: 56 };
+const RPCS = ["https://bsc-dataseed.bnbchain.org", "https://bsc-rpc.publicnode.com"];
+const FACTORY_ABI = [
+  "function createToken(string,string,string,address,uint256) payable returns (address)",
+  "function tokenCount() view returns (uint256)",
+  "function list(uint256,uint256) view returns (address[])",
+  "function creationFee() view returns (uint256)"
+];
+const TOKEN_ABI = [
+  "function name() view returns (string)", "function symbol() view returns (string)", "function meta() view returns (string)",
+  "function price() view returns (uint256)", "function realQuote() view returns (uint256)", "function sold() view returns (uint256)",
+  "function graduated() view returns (bool)", "function balanceOf(address) view returns (uint256)",
+  "function buy(uint256) payable returns (uint256)", "function buyWithToken(uint256,uint256) returns (uint256)",
+  "function sell(uint256,uint256) returns (uint256)", "function approve(address,uint256) returns (bool)",
+  "function allowance(address,address) view returns (uint256)", "function quote() view returns (address)"
+];
+const QUOTES = [
+  { sym: "BNB", addr: "0x0000000000000000000000000000000000000000", native: true },
+  { sym: "USDT", addr: "0x55d398326f99059fF775485246999027B3197955" },
+  { sym: "GANG", addr: "0x0c6302401aa5325C2E36F170f52C00B1d220B405" },
+  { sym: "BNCB", addr: "0x4902C5ebc598265Ed2212b559B042De8a5Eeec3f" },
+];
+const GRAD = 15, SALE = 800000000;
+let provider, signer, factory, account = "", tokens = [], cur = null, selectedQuote = QUOTES[0], logoCID = "";
+
+const $ = (i) => document.getElementById(i);
+const fmt = (n, d = 3) => Number(n).toFixed(d);
+const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const eth = ethers;
+
+/* ---------- 背景 ---------- */
+(function bg(){
+  const cv = $("bg"), ctx = cv.getContext("2d");
+  let W, H, pts = [];
+  const fit = () => { cv.width = W = innerWidth; cv.height = H = innerHeight; };
+  fit(); addEventListener("resize", fit);
+  for (let i = 0; i < 70; i++) pts.push({ x: Math.random()*W, y: Math.random()*H, vx: (Math.random()-.5)*.35, vy: (Math.random()-.5)*.35, r: Math.random()*1.6+.4 });
+  (function loop(){
+    ctx.clearRect(0,0,W,H);
+    for (const p of pts){ p.x+=p.vx; p.y+=p.vy;
+      if (p.x<0||p.x>W) p.vx*=-1; if (p.y<0||p.y>H) p.vy*=-1;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.283); ctx.fillStyle="rgba(24,26,32,.35)"; ctx.fill(); }
+    for (let i=0;i<pts.length;i++) for (let j=i+1;j<pts.length;j++){
+      const a=pts[i], b=pts[j], d=Math.hypot(a.x-b.x,a.y-b.y);
+      if (d<130){ ctx.strokeStyle=`rgba(24,26,32,${(1-d/130)*.12})`; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); } }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ---------- 初始化 ---------- */
+async function init(){
+  for (const u of RPCS){ try { provider = new eth.JsonRpcProvider(u, 56, {staticNetwork:true}); await provider.getBlockNumber(); break; } catch {} }
+  factory = new eth.Contract(CFG.factory, FACTORY_ABI, provider);
+  try { $("feeText").textContent = eth.formatEther(await factory.creationFee()); } catch {}
+  renderQuotes();
+  $("createBtn").onclick = createToken;
+  $("refresh").onclick = loadTokens;
+  $("connect").onclick = connect;
+  $("close").onclick = () => $("modal").classList.add("hidden");
+  const drop = $("drop"), file = $("fLogo");
+  drop.onclick = () => file.click();
+  file.onchange = () => preview(file.files[0]);
+  drop.ondragover = (e) => { e.preventDefault(); drop.style.borderColor = "#8b5cf6"; };
+  drop.ondragleave = () => { drop.style.borderColor = ""; };
+  drop.ondrop = (e) => { e.preventDefault(); preview(e.dataTransfer.files[0]); };
+  await loadTokens();
+}
+
+function preview(f){
+  if (!f) return;
+  if (f.size > 3*1024*1024) return $("createHint").textContent = "图片不能超过 3MB";
+  const img = document.createElement("img");
+  img.src = URL.createObjectURL(f);
+  $("upPreview").innerHTML = ""; $("upPreview").appendChild(img);
+  logoCID = "";
+  window.__logoFile = f;
+}
+
+function renderQuotes(){
+  const box = $("quotes"); box.innerHTML = "";
+  for (const q of QUOTES){
+    const b = document.createElement("button");
+    b.className = "qbtn" + (q === selectedQuote ? " on" : "");
+    b.innerHTML = `${q.sym}<small>${q.addr === "0x0000000000000000000000000000000000000000" ? "原生 BNB" : q.addr.slice(0,6)+"…"+q.addr.slice(-4)}</small>`;
+    b.onclick = () => { selectedQuote = q; renderQuotes(); refreshBalance(); };
+    box.appendChild(b);
+  }
+  refreshBalance();
+}
+
+async function refreshBalance(){
+  if (!provider || !account) return;
+  try {
+    const bal = selectedQuote.native
+      ? await provider.getBalance(account)
+      : await new eth.Contract(selectedQuote.addr, ["function balanceOf(address) view returns (uint256)"], provider).balanceOf(account);
+    $("quoteBal").textContent = "余额 " + fmt(eth.formatEther(bal), 4) + " " + selectedQuote.sym;
+  } catch {}
+}
+
+async function connect(){
+  if (!window.ethereum) return $("createHint").textContent = "未检测到钱包，请安装 MetaMask / 币安钱包";
+  const bp = new eth.BrowserProvider(window.ethereum);
+  await bp.send("eth_requestAccounts", []);
+  signer = await bp.getSigner(); account = await signer.getAddress();
+  $("connect").textContent = short(account);
+  factory = new eth.Contract(CFG.factory, FACTORY_ABI, signer);
+  refreshBalance();
+}
+
+/* ---------- 图片上传到 IPFS ---------- */
+async function uploadLogo(file){
+  const q = 'mutation Create($file: Upload!, $meta: MetadataInput!){ create(file: $file, meta: $meta) }';
+  const ops = { query: q, variables: { file: null, meta: { description: "", twitter: null, telegram: null, website: null, creator: "0x0000000000000000000000000000000000000000" } } };
+  const fd = new FormData();
+  fd.append("operations", JSON.stringify(ops));
+  fd.append("map", JSON.stringify({ "0": ["variables.file"] }));
+  fd.append("0", file, file.name || "logo.png");
+  const r = await fetch("https://funcs.flap.sh/api/upload", { method: "POST", body: fd });
+  const j = await r.json();
+  return j?.data?.create || "";
+}
+
+/* ---------- 创建代币 ---------- */
+async function createToken(){
+  if (!signer) return $("createHint").textContent = "请先连接钱包";
+  const name = $("fName").value.trim(), symbol = $("fSymbol").value.trim();
+  const desc = $("fDesc").value.trim(), buy = $("fBuy").value.trim();
+  const x = $("fX").value.trim(), tg = $("fTg").value.trim(), web = $("fWeb").value.trim();
+  if (!name || !symbol) return $("createHint").textContent = "名称和符号必填";
+
+  $("createBtn").disabled = true;
+  try {
+    let cid = logoCID;
+    if (!cid && window.__logoFile) { $("createHint").textContent = "上传图片中…"; cid = await uploadLogo(window.__logoFile); logoCID = cid; }
+    const meta = JSON.stringify({ img: cid ? "https://ipfs.io/ipfs/" + cid : "", desc, x, tg, web });
+
+    const fee = await factory.creationFee();
+    const buyWei = buy ? eth.parseEther(buy) : 0n;
+    let value = fee, args = [name, symbol, meta, selectedQuote.addr, 0n];
+
+    if (selectedQuote.native) {
+      value = fee + buyWei;
+      args[4] = buyWei;
+    } else if (buyWei > 0n) {
+      $("createHint").textContent = "授权底池代币…";
+      const t = new eth.Contract(selectedQuote.addr, ["function approve(address,uint256) returns (bool)"], signer);
+      const a = await t.approve(CFG.factory, buyWei); await a.wait();
+      args[4] = buyWei;
+    }
+
+    $("createHint").textContent = "等待钱包确认…";
+    const tx = await factory.createToken(...args, { value });
+    $("createHint").textContent = "已提交 " + tx.hash;
+    await tx.wait();
+    $("createHint").textContent = "✅ 创建成功";
+    $("fName").value = ""; $("fSymbol").value = ""; $("fDesc").value = ""; $("fBuy").value = "";
+    $("upPreview").innerHTML = "<span>＋<br/><small>点击或拖入图片</small></span>";
+    window.__logoFile = null; logoCID = "";
+    await loadTokens();
+  } catch (e) {
+    $("createHint").textContent = "失败：" + (e.shortMessage || e.message);
+  }
+  $("createBtn").disabled = false;
+}
+
+/* ---------- 列表 ---------- */
+async function loadTokens(){
+  if (!provider) return;
+  try {
+    const n = Number(await factory.tokenCount());
+    const addrs = n ? await factory.list(0, Math.min(n, 60)) : [];
+    $("stTokens").textContent = n;
+    const grid = $("grid"); grid.innerHTML = "";
+    if (!n) { grid.innerHTML = '<p class="hint">还没有代币，来做第一个。</p>'; return; }
+    let grad = 0, raised = 0;
+    for (const addr of [...addrs].reverse()) {
+      const t = new eth.Contract(addr, TOKEN_ABI, provider);
+      let name = "?", symbol = "", meta = "", price = 0n, rq = 0n, graduated = false;
+      try { [name, symbol, meta, price, rq, graduated] = await Promise.all([t.name(), t.symbol(), t.meta(), t.price(), t.realQuote(), t.graduated()]); } catch {}
+      let m = {}; try { m = JSON.parse(meta); } catch {}
+      if (graduated) grad++;
+      raised += Number(eth.formatEther(rq));
+      const prog = Math.min(100, Number(eth.formatEther(rq)) / GRAD * 100);
+      const img = m.img ? `<img src="${m.img}" onerror="this.style.display='none'"/>` : `<span class="ph">◆</span>`;
+      const el = document.createElement("div");
+      el.className = "tok";
+      el.innerHTML = `<div class="th">${img}<div><h4>${name}</h4><small>${symbol}</small></div></div>
+        <div class="meta"><span>价格</span><b>${Number(eth.formatEther(price)).toExponential(3)}</b></div>
+        <div class="meta"><span>已募</span><b>${fmt(eth.formatEther(rq))} / 15</b></div>
+        <div class="bar"><i style="width:${prog}%"></i></div>
+        <div class="meta" style="margin-top:8px"><span>${graduated ? "已毕业" : "曲线上"}</span><b>${prog.toFixed(1)}%</b></div>`;
+      el.onclick = () => openToken(addr, name, symbol, m);
+      grid.appendChild(el);
+    }
+    $("stGrad").textContent = grad;
+    $("stBnb").textContent = raised.toFixed(2);
+  } catch (e) { console.warn(e); }
+}
+
+/* ---------- 交易弹窗 ---------- */
+async function openToken(addr, name, symbol, meta){
+  cur = addr;
+  $("modal").classList.remove("hidden");
+  $("mName").textContent = name; $("mSym").textContent = symbol;
+  if (meta?.img) { $("mImg").src = meta.img; $("mImg").style.display = ""; } else $("mImg").style.display = "none";
+  const links = [];
+  if (meta?.x) links.push(`<a href="${meta.x}" target="_blank">X</a>`);
+  if (meta?.tg) links.push(`<a href="${meta.tg}" target="_blank">TG</a>`);
+  if (meta?.web) links.push(`<a href="${meta.web}" target="_blank">Web</a>`);
+  $("mLinks").innerHTML = links.join(" ");
+  await refreshToken();
+  $("buyBtn").onclick = buy; $("sellBtn").onclick = sell;
+}
+
+async function refreshToken(){
+  if (!cur) return;
+  const t = new eth.Contract(cur, TOKEN_ABI, provider);
+  const [price, rq, graduated] = await Promise.all([t.price(), t.realQuote(), t.graduated()]);
+  const hold = account ? await t.balanceOf(account) : 0n;
+  $("mPrice").textContent = Number(eth.formatEther(price)).toExponential(3);
+  $("mRaised").textContent = fmt(eth.formatEther(rq)) + " / 15";
+  const p = Math.min(100, Number(eth.formatEther(rq)) / GRAD * 100);
+  $("mProg").textContent = (graduated ? "已毕业" : p.toFixed(1) + "%");
+  $("mBar").style.width = p + "%";
+  $("mHold").textContent = Number(eth.formatUnits(hold, 18)).toLocaleString();
+}
+
+async function buy(){
+  if (!signer) return $("mHint").textContent = "请先连接钱包";
+  const amt = $("amt").value; if (!amt) return;
+  try {
+    const t = new eth.Contract(cur, TOKEN_ABI, signer);
+    const q = await t.quote();
+    $("mHint").textContent = "等待确认…";
+    let tx;
+    if (q === "0x0000000000000000000000000000000000000000") tx = await t.buy(0, { value: eth.parseEther(amt) });
+    else { const w = eth.parseEther(amt); const ap = await t.approve(cur, w); await ap.wait(); tx = await t.buyWithToken(w, 0); }
+    await tx.wait(); $("mHint").textContent = "✅ 买入成功";
+    await refreshToken(); await loadTokens();
+  } catch (e) { $("mHint").textContent = "失败：" + (e.shortMessage || e.message); }
+}
+
+async function sell(){
+  if (!signer) return $("mHint").textContent = "请先连接钱包";
+  const amt = $("samt").value; if (!amt) return;
+  try {
+    const t = new eth.Contract(cur, TOKEN_ABI, signer);
+    const w = eth.parseEther(amt);
+    $("mHint").textContent = "等待确认…";
+    const tx = await t.sell(w, 0); await tx.wait();
+    $("mHint").textContent = "✅ 卖出成功";
+    await refreshToken(); await loadTokens();
+  } catch (e) { $("mHint").textContent = "失败：" + (e.shortMessage || e.message); }
+}
+
+init();

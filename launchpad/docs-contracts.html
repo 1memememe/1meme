@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>合约接口 · 1meme.meme</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
-<link rel="stylesheet" href="style.css?v=71"/>
+<link rel="stylesheet" href="style.css?v=375"/>
 <style>
 html,body{background:#0b0e11 !important}
 #bg,.noise{display:none !important}
@@ -38,10 +38,10 @@ html:not([lang="zh-CN"]) .only-zh{display:none}
   <a class="brand" href="/"><span class="logo">1</span><b>1meme.meme</b><span class="tag">Docs</span></a>
   <nav>
     <a href="/"><span class="only-zh">首页</span><span class="only-en">Home</span></a>
-    <a href="/docs.html"><span class="only-zh">文档</span><span class="only-en">Docs</span></a>
-    <a href="/#/create"><span class="only-zh">发币</span><span class="only-en">Launch</span></a>
-  <a href="/agent.html"><span class="only-zh">用 AI 发币</span><span class="only-en">Launch with AI</span></a>
-  <a href="/about.html"><span class="only-zh">关于</span><span class="only-en">About</span></a>
+    <a class="on" href="/docs.html"><span class="only-zh">文档</span><span class="only-en">Docs</span></a>
+    <a href="/modules.html"><span class="only-zh">模块图鉴</span><span class="only-en">Modules</span></a>
+    <a href="/about.html"><span class="only-zh">关于</span><span class="only-en">About</span></a>
+    <a href="https://github.com/1memememe/1meme" target="_blank" rel="noopener"><span class="only-zh">GitHub</span><span class="only-en">GitHub</span></a>
   </nav>
   <a class="btn ghost" href="/"><span class="only-zh">进入平台</span><span class="only-en">Enter App</span></a>
 </header>
@@ -85,7 +85,7 @@ function registerManyImpls(address[] impls, bool allow)
 function isImpl(address) view returns (bool)
 function createModule(address impl, bytes initData) returns (address proxy)  // 代币构造时调用
 function isProxy(address) view returns (bool)</pre>
-      <p>当前登记：内核 codeHash <code>0x579db5cd…</code>（19,690 B）与 <b>308 个模块实现</b>。每个代币的每个模块都有独立代理（<code>createModule</code> 创建，存储完全隔离）。</p>
+      <p>当前登记：内核 codeHash <code>0x579db5cd…</code>（19,690 B）与 <b>300+ 个模块实现</b>（当前 308，持续增加）。每个代币的每个模块都有独立代理（<code>createModule</code> 创建，存储完全隔离）。</p>
       <p><b>模块安全</b>：所有模块的 5 个钩子（<code>onTax/onBuy/onSell/onGraduated/onTransfer</code>）都带 <code>require(msg.sender == token)</code>；用户入口（<code>claim()</code>）保持公开。</p>
 
       <h3>只读接口</h3>
@@ -139,7 +139,7 @@ function setLauncher(address)                       // 仅 owner</pre>
         <tr><th style="width:34%">接口</th><th>说明</th></tr>
         <tr><td><code>POST /api/v2/check-combo</code></td><td>发币前校验组合：模块是否存在（≤4）、参数类型、税率 0–1000、税收分配合计 ≤100%；返回 <code>ok / errors / warnings / accepted</code></td></tr>
         <tr><td><code>POST /api/ideas</code></td><td>新机制提交：需 <code>consent:true</code>；按 IP 限流（5 条/小时）、内容去重</td></tr>
-        <tr><td><code>GET /api/v2/modules?lang=en</code></td><td>308 个模块目录（<code>lang=en</code> 返回英文文案）</td></tr>
+        <tr><td><code>GET /api/v2/modules?lang=en</code></td><td>机制模块目录（当前 308，持续增加；<code>lang=en</code> 返回英文文案）</td></tr>
       </table>
 
       <h2>代币合约</h2>
@@ -215,7 +215,7 @@ function registerManyImpls(address[] impls, bool allow)
 function isImpl(address) view returns (bool)
 function createModule(address impl, bytes initData) returns (address proxy)  // called by token constructor
 function isProxy(address) view returns (bool)</pre>
-      <p>Registered today: kernel codeHash <code>0x579db5cd…</code> (19,690 B) and <b>308 module implementations</b>. Each token gets one isolated proxy per module.</p>
+      <p>Registered today: kernel codeHash <code>0x579db5cd…</code> (19,690 B) and <b>300+ module implementations</b> (currently 308, growing). Each token gets one isolated proxy per module.</p>
 
       <h3>Read methods</h3>
       <table>
@@ -248,7 +248,7 @@ function balanceOf(address who) view returns (uint256)</pre>
         <tr><th style="width:34%">Endpoint</th><th>Purpose</th></tr>
         <tr><td><code>POST /api/v2/check-combo</code></td><td>Validate a combo before launching: module ids exist (≤4), param types, tax 0–1000, tax splits ≤100%. Returns <code>ok / errors / warnings / accepted</code>.</td></tr>
         <tr><td><code>POST /api/ideas</code></td><td>Submit a new mechanic: requires <code>consent:true</code>; rate limited (5/hour per IP) and de-duplicated.</td></tr>
-        <tr><td><code>GET /api/v2/modules?lang=en</code></td><td>308-module catalogue (English copy when <code>lang=en</code>).</td></tr>
+        <tr><td><code>GET /api/v2/modules?lang=en</code></td><td>Mechanic-module catalogue (currently 308, growing; English copy when <code>lang=en</code>).</td></tr>
       </table>
 
       <h2>Token</h2>

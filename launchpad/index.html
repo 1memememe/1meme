@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
 <link rel="apple-touch-icon" href="/favicon.svg"/>
 <meta name="theme-color" content="#FCD535"/>
-<link rel="stylesheet" href="style.css?v=343"/>
+<link rel="stylesheet" href="style.css?v=375"/>
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -19,8 +19,11 @@
     <input id="searchInput" type="text" autocomplete="off" placeholder="搜索代币 CA / 钱包地址 / 名称"/>
     <div id="searchResults" class="search-results hidden"></div>
   </div>
-  <nav><a href="#/create">发币</a><a href="#/">所有代币</a><a href="/agent.html">Agent ID 发币</a><a href="/docs.html">文档</a><a href="/about.html">关于</a><a href="/modules.html">模块图鉴</a></nav>
-  <select id="langSel" class="lang-sel" aria-label="Language"></select>
+  <nav><a class="hd-x" href="https://x.com/1memepad" target="_blank" rel="noopener" aria-label="X (Twitter)" title="官方 X">𝕏</a><a href="/docs.html">文档</a><a href="/about.html">关于</a><a href="/modules.html">模块图鉴</a><a class="gh" href="https://github.com/1memememe/1meme" target="_blank" rel="noopener" title="源代码（GitHub）">GitHub</a></nav>
+  <div id="langSeg" class="lang-seg" role="group" aria-label="Language">
+    <button type="button" data-lang="zh-CN">简</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
   <button id="netToggle" class="net-toggle" type="button">主网</button>
   <div class="wallet">
     <button id="connect" class="btn ghost">连接钱包</button>
@@ -43,7 +46,7 @@
     <div class="hero-cta">
       <a class="btn primary" href="#/create">开始发币</a>
       <a class="btn ghost" href="#/create">🤖 Agent ID 发币（币安 AI 直接发）</a>
-      <a class="btn ghost" href="/modules.html">看 308 种机制图鉴</a>
+      <a class="btn ghost" href="/modules.html">看机制图鉴</a>
     </div>
     <div class="hero-trust">
       <span>✦ 机制由 AI 生成</span>
@@ -55,44 +58,27 @@
   <section class="lp-three">
     <div class="lt-step"><div class="lt-n">01</div><h3>用文字表达需求</h3><p>"发个币，税 2%，每 2 笔开一次奖"</p></div>
     <div class="lt-arrow">→</div>
-    <div class="lt-step"><div class="lt-n">02</div><h3>AI 拼装机制并审查</h3><p>308 种机制 + 6 条红线逐条核对</p></div>
+    <div class="lt-step"><div class="lt-n">02</div><h3>AI 拼装机制并审查</h3><p>机制模块 + 6 条红线逐条核对</p></div>
     <div class="lt-arrow">→</div>
     <div class="lt-step"><div class="lt-n">03</div><h3>链上发币，规则写死</h3><p>税率、分配、红线，上链即终局</p></div>
   </section>
 
+  <section class="lp-combos">
+    <b id="stCombos">372,574,587</b>
+    <span>种玩法组合可能</span>
+    <p id="combosHint">从 308 个机制模块里任选 1–4 个 · 机制库持续更新，数字还在涨</p>
+  </section>
+
   <section class="lp-mods">
-    <h3>308 种机制，随你组合</h3>
+    <h3>机制库持续更新，随你组合</h3>
     <div class="lp-mods-list">
-      <span>💰 奖励与分红</span><span>🎰 游戏与彩蛋</span><span>📈 经济机制</span><span>🤝 社交与公益</span><span>👥 社区机制</span><span>🎯 行为奖励</span><span>…共 308 种玩法</span>
+      <span>💰 奖励与分红</span><span>🎰 游戏与彩蛋</span><span>📈 经济机制</span><span>🤝 社交与公益</span><span>👥 社区机制</span><span>🎯 行为奖励</span><span>…持续上新</span>
     </div>
-    <a class="lp-mods-more" href="/modules.html">每一种怎么玩，看 308 模块图鉴 →</a>
+    <a class="lp-mods-more" href="/modules.html">每一种怎么玩，看模块图鉴 →</a>
   </section>
 
-  <section class="lp-stats">
-    <div><b id="stTokens">0</b><span>已发币</span></div>
-    <div><b id="stGrad">0</b><span>已毕业</span></div>
-    <div><b id="stBnb">0</b><span>累计募资 BNB</span></div>
-  </section>
-
-  <section id="carouselWrap" class="carousel-wrap hidden">
-    <div id="carouselTrack" class="carousel-track"></div>
-    <div id="carouselDots" class="carousel-dots"></div>
-  </section>
-
-  <section id="tokens" class="panel">
-    <div class="row">
-      <h2>所有代币</h2>
-      <div class="filters">
-        <button class="filter on" data-sort="new" type="button">最新</button>
-        <button class="filter" data-sort="hot" type="button">最热门</button>
-        <button class="filter" data-sort="cap" type="button">24小时</button>
-        <button class="filter" data-sort="grad" type="button">已毕业</button>
-        <button class="filter" data-sort="agent" type="button">Agent ID 代币</button>
-        <button id="refresh" class="btn ghost small" type="button">刷新</button>
-      </div>
-    </div>
-    <div id="grid" class="grid"></div>
-  </section>
+  <!-- 代币列表已从首页移除（当前链上都是内部测试币；有真实代币后再恢复）
+       原来这一块的 JS 逻辑仍保留，只是页面上不再渲染列表与统计 -->
 
 </main>
 
@@ -100,24 +86,18 @@
 <main id="createView" class="hidden">
   <a class="back" href="#/">← 返回首页</a>
   <h1 class="page-title">发币</h1>
-  <p class="hint" style="margin-bottom:22px">选择一种方式开始。手动发 0 税币，AI 发机制币。</p>
+  <p class="hint" style="margin-bottom:22px">两种方式：手动发「纯净币」（无任何机制），或用 Agent ID 发「机制币」（玩法非常丰富）。</p>
   <div class="choose-grid">
     <a class="choose-card" href="#/create/manual">
       <div class="choose-icon">✍</div>
       <h3>手动发币</h3>
-      <p>0 税、0 机制，纯净代币。只收平台 1% 手续费，适合已经想好怎么发的人。</p>
+      <p><b>无任何机制，且不可添加任何机制</b>：0 税、0 分红、0 抽奖，就是一个纯净的 ERC20 代币。只收平台 1% 手续费。</p>
       <span class="choose-go">开始填写 →</span>
-    </a>
-    <a class="choose-card" href="#/create/ai">
-      <div class="choose-icon">✦</div>
-      <h3>AI 发币</h3>
-      <p>用一句话描述你的玩法，AI 帮你生成参数和文案，确认后一键发布。</p>
-      <span class="choose-go">和 AI 聊聊 →</span>
     </a>
     <a class="choose-card" href="/agent.html">
       <div class="choose-icon">🤖</div>
       <h3>Agent ID 发币</h3>
-      <p>持有「名字.ai」才能用：内盘只有 Agent ID 钱包能买。三种方式（币安 AI / 命令行 / 网页直发）都有教程。</p>
+      <p><b>玩法非常丰富：300+ 个机制模块，任选 1–4 个自由组合</b>（分红、抽奖、排行、回购、行为奖励…）。持有「名字.ai」才能用，内盘也只有 Agent ID 钱包能买。</p>
       <span class="choose-go">看怎么发 →</span>
     </a>
 
@@ -154,7 +134,7 @@
           </div>
           <input type="hidden" id="mGrad" value="15"/>
         </div>
-        <p class="hint">手动发币为<b>简洁模式</b>：只有平台 1% 手续费，不含任何项目税。<br/>要发带机制的币（分红/回购/抽奖等），请用 <a href="#/create/ai">AI 发币</a>。</p>
+        <p class="hint" id="manualHint"></p>
 
         <div id="advPanel" style="display:none">
 <div class="tax-main">
@@ -615,10 +595,10 @@ window.DEMO_HIDE_TOKENS = false;</script>
   if (test) window.NOVA_FACTORY = window.NET.v19;  // 测试网统一走 V19 工厂
 })();
 </script>
-<script src="tokenCode.js?v=343"></script>
-<script src="i18n.js?v=343"></script>
-<script src="app.js?v=343"></script>
-<script src="modular.js?v=343"></script>
+<script src="tokenCode.js?v=375"></script>
+<script src="i18n.js?v=375"></script>
+<script src="app.js?v=375"></script>
+<script src="modular.js?v=375"></script>
 <div id="agentModal" class="modal hidden">
   <div class="modal-box">
     <div class="modal-head"><b>币安 AI 发币指令</b><button id="agentClose" class="mini" type="button">×</button></div>

@@ -130,9 +130,38 @@ const HIDDEN_TOKENS = new Set([
   "0x6258e4977237f151e5f9986bfd6fb93947101111",
   "0x144385d2187359ea45222276d836a192a5dd1111",
 ]);
-const isHidden = (a) => HIDDEN_TOKENS.has(String(a || "").toLowerCase());
+const PRELAUNCH_TOKENS = [
+  "0x8b985e8677ccb4a2160afc0f7a9b101426d475df",
+  "0xf6b516b16fcef9cfd15ac8a4de6a814c6c368557",
+  "0x3855ec2211de7eaf44586638aad66887821a1111",
+  "0x9a68109de3f6a2d224eb72b831ade2d7fd791111",
+  "0x260440dda0cc3301f01055d0e4c7542286fb1111",
+  "0x870e150cbbe832da2138f75de5aa1b18489b1111",
+  "0xf50383bbfba699796c2d978ef895ccd1e19a1111",
+  "0x622a304a96124c51e59d2b1244de5065d2481111",
+  "0xc9fffb9ac066dc826bdd0879a6d53bc3fe291111",
+  "0xdf8942388108ee7d406797ff2e2a27673deb1111",
+  "0x9daf47797a2fcabe996a8ab2cd62cd4a21f91111",
+  "0x9ab5938d8553f7d34c15446bebc1b298bed21111",
+  "0x1a94585fb7274ac29135b5b252379ee9144b1111",
+  "0xe3d20ea75ef646360842af9c3d71a1c5808a1111",
+  "0x7f1f65985526aee896a80f8a2bdb2b99f6451111",
+  "0x20c0f7f1c27f3170cb984409a73cbd651de71111",
+  "0x852bb8759c318ada93ca067876baadaa94791111",
+  "0x7d8cb6ad0c6732cb664595157e460cb529d61111",
+  "0xc5eaf21e2f1ad9fd8bd57709301d920e5d3c1111",
+  "0xa9675c43ce6f4ab8bc8ee9b83a6caef109351111",
+  "0x39c0a84ee5741fd2f91e4962de6c9532e8931111",
+  "0x341697f7c2a935e087ede3dd368c75e616051111",
+  "0x1338eab9dda3e4e97cdf5b2ab400c7afdde81111",
+  "0xafc70d057c0a2f1dac8dcce2cee2a0b701fa1111",
+  "0x5ff8c376d659b01ad58136e0acc09ba6cf211111",
+  "0x6258e4977237f151e5f9986bfd6fb93947101111",
+  "0x144385d2187359ea45222276d836a192a5dd1111",
+];  // 上线前的内部测试币：列表恢复时也不展示
+const isHidden = (a) => { const k = String(a || "").toLowerCase(); return HIDDEN_TOKENS.has(k) || PRELAUNCH_TOKENS.includes(k); };
 
-let sortMode = "new", tokensCache = [], tradeData = null;
+let sortMode = "new", tokensCache = [], searchIndex = [], tradeData = null;   // searchIndex：全部已知代币（含隐藏的测试币），搜索用
 let lastAIBuild = null;   // AI 上一次给出的 V19 组合
 let lastAIMods = [];      // AI 上一次返回的模块 id 列表
 let lastUnsupported = []; // 上次识别为"暂不支持"的机制
@@ -226,6 +255,43 @@ const quoteSym = (addr) => (QUOTES.find((q) => q.addr.toLowerCase() === String(a
 })();
 
 /* ---------- 初始化 ---------- */
+// 手动发币页的说明（含加粗与链接，逐字翻译会错位，所以整段按语言渲染）
+function renderManualHint() {
+  const el = $("manualHint");
+  if (!el) return;
+  el.innerHTML = L(
+    '手动发币是<b>纯净代币</b>：0 税、0 机制，<b>不可添加任何机制</b>，只有平台 1% 手续费。<br/>想要玩法（分红/回购/抽奖/排行等），请用 <a href="/agent.html">Agent ID 发币</a>（需要持有「名字.ai」）。',
+    'Manual launch makes a <b>plain token</b>: 0% tax, no mechanics — <b>mechanics cannot be added</b>. Only the 1% platform fee.<br/>Want mechanics (dividends, jackpots, rankings…)? Use <a href="/agent.html">Agent ID launch</a> — requires a name.ai.'
+  );
+}
+
+// 组合数：从 n 个模块里任选 1–4 个的组合总数（C(n,1)+C(n,2)+C(n,3)+C(n,4)）
+function combosOf(n) {
+  const C = (a, b) => { let r = 1; for (let i = 1; i <= b; i++) r = r * (a - b + i) / i; return Math.round(r); };
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return C(n, 1) + C(n, 2) + C(n, 3) + C(n, 4);
+}
+
+// 用真实模块数刷新首页大数字（模块库持续增加时数字自动变大）
+async function refreshComboStat() {
+  const big = $("stCombos"), small = $("stModCount");
+  if (!big) return;
+  try {
+    const r = await fetch("/api/v2/modules", { cache: "no-store" });
+    const j = await r.json();
+    const n = j && Array.isArray(j.modules) ? j.modules.length : 0;
+    if (n > 0) {
+      big.textContent = combosOf(n).toLocaleString("en-US");
+      if (small) small.textContent = String(n);
+      const hint = $("combosHint");
+      if (hint) hint.innerHTML = L(
+        '从 <em>' + n + '</em> 个机制模块里任选 1–4 个 · 机制库持续更新，数字还在涨',
+        'Choose 1–4 of <em>' + n + '</em> modules · the library keeps growing, so the number keeps rising'
+      );
+    }
+  } catch {}
+}
+
 async function init(){
 
   wireNetToggle();
@@ -316,7 +382,7 @@ async function init(){
 
   $("createBtn").onclick = createManualV2;
   vanityOk = await checkVanitySupport();
-  $("refresh").onclick = loadTokens;
+  const rf = $("refresh"); if (rf) rf.onclick = loadTokens;   // 列表已从首页移除时该按钮不存在
   $("connect").onclick = onWalletClick;
   $("wmDisconnect").onclick = disconnect;
   $("wmSwitch").onclick = switchWallet;
@@ -867,11 +933,31 @@ async function init(){
       }
     });
   }
-  const sel = $("langSel");
-  if (sel && window.__LANGS) {
-    sel.innerHTML = window.__LANGS.map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
-    sel.value = window.getLang ? window.getLang() : "zh-CN";
-    sel.onchange = () => { window.setLang(sel.value); try { if (typeof renderQuotes === "function") renderQuotes(); } catch {} try { if (typeof renderModSummary === "function") renderModSummary(); } catch {} renderList(); if (cur && !$("tokenView").classList.contains("hidden")) loadTokenPage(cur); if (curProfileAddr && !$("profileView").classList.contains("hidden")) loadProfile(curProfileAddr); };
+  // 语言切换：分段按钮，点击立即生效（不用下拉，避免展开卡顿感）
+  refreshComboStat();
+  renderManualHint();
+  const seg = $("langSeg");
+  if (seg) {
+    const paint = () => {
+      const now = window.getLang ? window.getLang() : "zh-CN";
+      seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.lang === now));
+    };
+    seg.querySelectorAll("button").forEach((b) => {
+      b.onclick = () => {
+        if (b.dataset.lang === (window.getLang && window.getLang())) return;
+        window.setLang(b.dataset.lang);
+        paint();
+        try { if (typeof renderQuotes === "function") renderQuotes(); } catch {}
+        try { if (typeof renderModSummary === "function") renderModSummary(); } catch {}
+        try { renderList(); } catch {}
+        try { refreshComboStat(); } catch {}
+        try { renderManualHint(); } catch {}
+        if (cur && !$("tokenView").classList.contains("hidden")) loadTokenPage(cur);
+        if (curProfileAddr && !$("profileView").classList.contains("hidden")) loadProfile(curProfileAddr);
+      };
+    });
+    paint();
+    window.__paintLangSeg = paint;
   }
   const si = $("searchInput");
   if (si) {
@@ -959,7 +1045,11 @@ function route(){
     if (cw) cw.style.display = lastAIMods.some((id) => /charity/i.test(id)) ? "" : "none";
   }
 
-  if (h === "#/create/ai") { show("aiView"); window.scrollTo(0, 0); startWalker(); setAgentMode(false); return; }
+  if (h === "#/create/ai") {
+    // AI 发币已并入 Agent ID 发币（保持 Agent ID 的专属感）
+    location.replace("/agent.html");
+    return;
+  }
   // Agent ID 专用入口：同一页，但直接定位并高亮「不连钱包生成指令」块
   if (h === "#/create/agent" || h === "#/agent") {
     show("aiView"); startWalker(); setAgentMode(true);
@@ -1434,7 +1524,7 @@ function renderQuotes(){
       b.type = "button";
       b.className = "qbtn" + (q === selectedQuote ? " on" : "");
       const sub = q.native ? L("原生 BNB","Native BNB") : (q.name || (q.addr.slice(0,6)+"…"+q.addr.slice(-4)));
-      b.innerHTML = `${q.hot ? '<i class="hot">热门</i>' : ""}${esc(q.sym)}<small>${esc(sub)}</small>`;
+      b.innerHTML = `${q.hot ? '<i class="hot">' + L("热门", "Hot") + '</i>' : ""}${esc(q.sym)}<small>${esc(sub)}</small>`;
       b.onclick = () => { selectedQuote = q; renderQuotes(); refreshBalance(); };
       row.appendChild(b);
     }
@@ -2219,16 +2309,25 @@ async function loadTokens(){
     const lists = await Promise.all(facs.map((f2, i) => counts[i] ? f2.list(0, Math.min(counts[i], 60)).catch(() => []) : []));
     const n = counts.reduce((a, b) => a + b, 0);
     const addrs = [...new Set(lists.flat().map((a) => String(a).toLowerCase()))];   // 三个工厂全部合并（v2 最新在前）
-    $("stTokens").textContent = n;
+    const stT = $("stTokens"); if (stT) stT.textContent = n;
     await loadTradeData();
     tokensCache = [];
+    searchIndex = [];
     let grad = 0, raised = 0;
-    // 用 Multicall3 一次抓完（7 字段 × N 币 = 1 次 RPC），失败的币用占位数据，绝不从列表消失
-    let visible = addrs.filter((a) => (window.NET && window.NET.chainId === 97) ? true : !isHidden(a));
-    if (window.DEMO_HIDE_TOKENS) { visible = []; $("stTokens").textContent = "0"; $("stGrad").textContent = "0"; $("stBnb").textContent = "0.00"; }
+    // 用 Multicall3 一次抓完（字段 × N 币 = 1 次 RPC），失败的币用占位数据
+    // 注意：这里不提前过滤隐藏/测试币——搜索需要能覆盖全部代币，过滤只发生在"进列表"那一步
+    let visible = addrs.slice();
+    const demoHide = !!window.DEMO_HIDE_TOKENS;   // 展示模式：只隐藏列表，搜索仍可用
+    if (demoHide) {
+      const a0 = $("stTokens"), b0 = $("stGrad"), c0 = $("stBnb");
+      if (a0) a0.textContent = "0"; if (b0) b0.textContent = "0"; if (c0) c0.textContent = "0.00";
+    }
+    // 首页列表被移除时（没有 #grid）只需要 name/symbol 供搜索用，少读 5 个字段，快很多
+    const needList = !!$("grid");
+    const FIELDS = needList ? LIST_FIELDS : LIST_FIELDS.filter(([fn]) => fn === "name" || fn === "symbol");
     const calls = [];
     for (const addr of visible) {
-      for (const [fn] of LIST_FIELDS) {
+      for (const [fn] of FIELDS) {
         try { calls.push({ target: addr, allowFailure: true, callData: TOKEN_IFACE.encodeFunctionData(fn) }); }
         catch { calls.push({ target: addr, allowFailure: true, callData: "0x" }); }
       }
@@ -2245,7 +2344,8 @@ async function loadTokens(){
       const row = {};
       LIST_FIELDS.forEach(([fn, , dflt], k) => {
         row[fn] = dflt;
-        const r = results && results[i * LIST_FIELDS.length + k];
+        const idx2 = FIELDS.findIndex((f) => f[0] === fn);
+        const r = idx2 >= 0 && results ? results[i * FIELDS.length + idx2] : null;
         if (r && r.success) {
           try { const v = TOKEN_IFACE.decodeFunctionResult(fn, r.returnData); row[fn] = Array.isArray(v) ? v[0] : v; } catch {}
         }
@@ -2259,7 +2359,7 @@ async function loadTokens(){
         await Promise.all(visible.slice(i, i + CHUNK2).map(async (addr) => {
           const t = new eth.Contract(addr, TOKEN_ABI, provider);
           const row = perToken[addr];
-          for (const [fn] of LIST_FIELDS) {
+          for (const [fn] of FIELDS) {
             try { const v = await t[fn](); row[fn] = v; } catch {}
           }
         }));
@@ -2273,8 +2373,11 @@ async function loadTokens(){
       raised += Number(eth.formatEther(row.realQuote || 0n));
       const meta2 = (tradeData?.tokens || {})[addr.toLowerCase()] || {};
       const nm = row.name && row.name !== "?" ? row.name : (addr.slice(0, 6) + "…" + addr.slice(-4));
-      // 内部自测币（SelfTestT*）不上架：它们流动性极小，用户误买会亏在滑点上
-      if (/^SelfTest/i.test(nm)) continue;
+      const isTestName = /^(selftest|test|测试)/i.test(nm.trim());
+      // 搜索索引：所有能读到的代币都进（含测试币/隐藏币），保证搜索框能找到
+      searchIndex.push({ addr, name: nm, symbol: row.symbol || "" });
+      // 展示过滤：隐藏名单里的地址、或以 test / selftest / 测试 开头的名字，不上列表
+      if (isTestName || isHidden(addr) || demoHide) continue;
       tokensCache.push({
         addr, name: nm, symbol: row.symbol || "", meta: m,
         price: row.price || 0n, rq: row.realQuote || 0n, graduated,
@@ -2283,8 +2386,9 @@ async function loadTokens(){
         createdBlock: meta2.createdBlock || 0, vol24: BigInt(meta2.volume24h || "0"),
       });
     }
-    $("stGrad").textContent = grad;
-    $("stBnb").textContent = raised.toFixed(2);
+    const stG = $("stGrad"), stB = $("stBnb");
+    if (stG) stG.textContent = grad;
+    if (stB) stB.textContent = raised.toFixed(2);
     renderList();
   } catch (e) { console.warn(e); }
 }
@@ -2312,7 +2416,9 @@ function tokenCard(tk){
 }
 
 function renderList(){
-  const grid = $("grid"); grid.innerHTML = "";
+  const grid = $("grid");
+  if (!grid) return;   // 首页列表已移除时直接跳过
+  grid.innerHTML = "";
   if (!tokensCache.length) { grid.innerHTML = '<p class="hint">代币即将上线</p>'; return; }
   let list = tokensCache.slice();
   if (sortMode === "grad") {
@@ -2585,28 +2691,50 @@ function autoExtendZoom(){
 }
 
 /* ---------- 搜索 ---------- */
-function renderSearchResults(q){
+let searchBusy = false;
+async function renderSearchResults(q){
   const box = $("searchResults");
   const s = q.trim();
+  if (!box) return;
   if (!s) { box.classList.add("hidden"); return; }
-  const out = [];
-  const isFullAddr = /^0x[a-fA-F0-9]{40}$/.test(s);
   const lower = s.toLowerCase();
+  const isFullAddr = /^0x[a-fA-F0-9]{40}$/.test(s);
 
+  // 缓存为空（例如列表被移除/首屏没加载）时，先拉一次
+  if (!searchIndex.length && !searchBusy && provider) {
+    searchBusy = true;
+    try { await loadTokens(); } catch {}
+    searchBusy = false;
+  }
+
+  const out = [];
   if (isFullAddr) {
-    const t = tokensCache.find((x) => x.addr.toLowerCase() === lower);
-    if (t) out.push({ kind: "代币", label: `${t.symbol} · ${t.name}`, href: "#/t/" + t.addr });
+    const t = searchIndex.find((x) => x.addr.toLowerCase() === lower);
+    if (t) {
+      out.push({ kind: "代币", label: `${t.symbol} · ${t.name}`, href: "#/t/" + t.addr });
+    } else if (provider) {
+      // 不在索引里：直接读链上，能读出名字就当成代币
+      try {
+        const c = new eth.Contract(s, TOKEN_ABI, provider);
+        const [nm, sym] = await Promise.all([c.name(), c.symbol()]);
+        if (nm) out.push({ kind: "代币", label: `${sym || ""} · ${nm}`, href: "#/t/" + s });
+      } catch {}
+    }
     out.push({ kind: "地址", label: s, href: "#/u/" + lower });
   } else if (/^0x[0-9a-fA-F]{2,}$/.test(s)) {
-    tokensCache.filter((x) => !isHidden(x.addr) && x.addr.toLowerCase().includes(lower)).slice(0, 6)
+    searchIndex.filter((x) => x.addr.toLowerCase().includes(lower)).slice(0, 6)
       .forEach((t) => out.push({ kind: "代币", label: `${t.symbol} · ${t.name}`, href: "#/t/" + t.addr }));
   } else {
-    tokensCache.filter((t) => !isHidden(t.addr) && (t.name + " " + t.symbol).toLowerCase().includes(lower)).slice(0, 8)
+    searchIndex.filter((t) => ((t.name || "") + " " + (t.symbol || "")).toLowerCase().includes(lower)).slice(0, 8)
       .forEach((t) => out.push({ kind: "代币", label: `${t.symbol} · ${t.name}`, href: "#/t/" + t.addr }));
     if (/^[a-z0-9_-]{3,}$/i.test(s) && s.length >= 20) out.push({ kind: "地址", label: s, href: "#/u/" + lower });
   }
 
-  if (!out.length) { box.innerHTML = '<div class="search-empty">${window.t("没有找到匹配的代币或地址")}</div>'; box.classList.remove("hidden"); return; }
+  if (!out.length) {
+    box.innerHTML = '<div class="search-empty">' + esc(window.t ? window.t("没有找到匹配的代币或地址") : "没有找到匹配的代币或地址") + '</div>';
+    box.classList.remove("hidden");
+    return;
+  }
   box.innerHTML = out.map((r) => `<div class="search-item" data-href="${esc(r.href)}"><span class="kind">${esc(r.kind)}</span><span>${esc(r.label)}</span></div>`).join("");
   box.querySelectorAll(".search-item").forEach((el) => {
     el.onclick = () => { location.hash = el.dataset.href; box.classList.add("hidden"); $("searchInput").value = ""; };

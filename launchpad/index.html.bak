@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>one.meme — 一键发币 · 曲线交易</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="noise"></div>
+
+<header>
+  <div class="brand"><span class="logo">1</span><b>one.meme</b><span class="tag">Launchpad</span></div>
+  <nav><a href="#create">发币</a><a href="#tokens">所有代币</a><a href="#how">怎么玩</a></nav>
+  <button id="connect" class="btn ghost">连接钱包</button>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>one.meme 上，<em>发一个币只需 10 秒</em></h1>
+    <p>无需代码 · 曲线定价 · 募满 15 BNB 自动毕业上 Pancake</p>
+    <div class="stats">
+      <div><b id="stTokens">0</b><span>已发币</span></div>
+      <div><b id="stGrad">0</b><span>已毕业</span></div>
+      <div><b id="stBnb">0</b><span>累计募资 BNB</span></div>
+    </div>
+  </section>
+
+  <section id="create" class="panel">
+    <h2>创建代币</h2>
+    <div class="create-grid">
+      <div class="uploader" id="drop">
+        <input type="file" id="fLogo" accept="image/*" hidden/>
+        <div id="upPreview" class="up-preview"><span>＋<br/><small>点击或拖入图片</small></span></div>
+        <small class="up-hint">PNG / JPG / GIF / SVG，≤3MB</small>
+      </div>
+      <div class="fields">
+        <div class="two">
+          <label>代币名称 *<input id="fName" placeholder="例如 Nova Cat" maxlength="32"/></label>
+          <label>代币符号 *<input id="fSymbol" placeholder="例如 NCAT" maxlength="10"/></label>
+        </div>
+        <label>描述（可选）<textarea id="fDesc" rows="2" placeholder="一句话介绍"></textarea></label>
+        <label class="lbl">底池代币 *</label>
+        <div class="quotes" id="quotes"></div>
+        <div class="fee-line">创建费 <b id="feeText">0.001</b> BNB <span id="quoteBal" class="bal"></span></div>
+        <label>创建者首买（可选，最多 5%）<input id="fBuy" type="number" step="0.001" placeholder="0.000"/></label>
+        <div class="quick" id="quick"><button data-p="0.25">25%</button><button data-p="0.5">50%</button><button data-p="0.75">75%</button><button data-p="1">最大</button></div>
+        <div class="links">
+          <label>Twitter<input id="fX" placeholder="x.com/..."/></label>
+          <label>Telegram<input id="fTg" placeholder="t.me/..."/></label>
+          <label>网站<input id="fWeb" placeholder="https://..."/></label>
+        </div>
+        <button id="createBtn" class="btn primary wide">创建代币</button>
+        <p class="hint" id="createHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tokens" class="panel">
+    <div class="row"><h2>所有代币</h2><button id="refresh" class="btn ghost small">刷新</button></div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section id="how" class="panel">
+    <h2>怎么玩</h2>
+    <ol class="steps">
+      <li>填写名称和符号，支付 0.001 BNB 创建费</li>
+      <li>代币自动上曲线，任何人可买卖，价格随供应量上涨</li>
+      <li>买卖各收 1% 平台费</li>
+      <li>募满 15 BNB 自动毕业，建 Pancake 池，LP 销毁</li>
+    </ol>
+  </section>
+</main>
+
+<!-- 交易弹窗 -->
+<div id="modal" class="modal hidden">
+  <div class="card">
+    <button id="close" class="x">×</button>
+    <div class="ch"><img id="mImg" alt=""/><div><h3 id="mName">—</h3><small id="mSym">—</small><div id="mLinks" class="links-inline"></div></div></div>
+    <div class="mstats">
+      <div><span>价格</span><b id="mPrice">—</b></div>
+      <div><span>已募</span><b id="mRaised">—</b></div>
+      <div><span>进度</span><b id="mProg">—</b></div>
+      <div><span>我的持仓</span><b id="mHold">—</b></div>
+    </div>
+    <div class="bar"><i id="mBar"></i></div>
+    <div class="trade">
+      <input id="amt" type="number" step="0.001" placeholder="BNB 数量"/>
+      <button id="buyBtn" class="btn primary">买入</button>
+    </div>
+    <div class="trade">
+      <input id="samt" type="number" step="1" placeholder="代币数量"/>
+      <button id="sellBtn" class="btn danger">卖出</button>
+    </div>
+    <p class="hint" id="mHint"></p>
+  </div>
+</div>
+
+<footer>one.meme · BSC · 自建发射台 · 1 是吉祥数</footer>
+<script src="ethers.js"></script>
+<script>window.NOVA_FACTORY="0x3e4431970ec12b660767fa264bd911475b97e162";</script>
+<script src="app.js"></script>
+</body>
+</html>

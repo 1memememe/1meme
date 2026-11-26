@@ -62,6 +62,22 @@ scripts/
 
 > 合约目前**未经过第三方审计**。请自行审查源码后再投入真实资金。
 
+## 测试
+
+**2505 个测试全部通过**（Foundry）：
+
+- `contracts/test/` 原有测试 + 不变式测试
+- `contracts/test/generated/` —— 308 个模块**批量生成的对抗性测试**（权限对抗 / 重复初始化 / 边界冒烟 / 极端参数 / gas 探针），由 `scripts/gen-module-adversarial-tests.py` 生成
+
+```bash
+cd contracts
+forge test                            # 全量 2505 个测试
+forge test --match-path "test/generated/*"   # 只看模块对抗测试
+```
+
+- 安全报告：`launchpad/SECURITY-AUDIT-2026-11-22.md`（Foundry + fuzz + Slither 全量扫描结论）
+- `forge-std` 已随仓库提供（`contracts/lib/forge-std`），clone 即可跑
+
 ## 构建
 
 ```bash

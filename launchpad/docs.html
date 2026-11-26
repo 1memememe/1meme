@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Docs · 1meme.meme</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
-<link rel="stylesheet" href="style.css?v=64"/>
+<link rel="stylesheet" href="style.css?v=375"/>
 <style>
 .doc{max-width:820px;padding:10px 0 60px}
 .doc h1{font-size:34px;letter-spacing:-1px;margin:10px 0 6px}
@@ -42,9 +42,10 @@ html[lang="zh-CN"] .only-en{display:none}
   <a class="brand" href="/"><span class="logo">1</span><b>1meme.meme</b><span class="tag">Launchpad</span></a>
   <nav>
     <a href="/"><span class="only-zh">首页</span><span class="only-en">Home</span></a>
-    <a href="/#/create"><span class="only-zh">发币</span><span class="only-en">Launch</span></a>
-    <a href="/docs.html"><span class="only-zh">文档</span><span class="only-en">Docs</span></a>
-  <a href="/about.html"><span class="only-zh">关于</span><span class="only-en">About</span></a>
+    <a class="on" href="/docs.html"><span class="only-zh">文档</span><span class="only-en">Docs</span></a>
+    <a href="/modules.html"><span class="only-zh">模块图鉴</span><span class="only-en">Modules</span></a>
+    <a href="/about.html"><span class="only-zh">关于</span><span class="only-en">About</span></a>
+    <a href="https://github.com/1memememe/1meme" target="_blank" rel="noopener"><span class="only-zh">GitHub</span><span class="only-en">GitHub</span></a>
   </nav>
   <a class="btn ghost" href="/"><span class="only-zh">进入平台</span><span class="only-en">Enter App</span></a>
 </header>
@@ -76,7 +77,7 @@ html[lang="zh-CN"] .only-en{display:none}
       <tr><td>毕业线</td><td>创建时可选 <b>5 / 15 / 30 BNB</b>，默认 15 BNB</td></tr>
       <tr><td>平台手续费</td><td>内盘买卖各 <b>1%</b>（归平台，税之外另收）；毕业后 DEX 交易按 <b>0.3%</b> 协议费（V2.1 蝴蝶模式）</td></tr>
       <tr><td>交易税</td><td>买卖可分别设置 <b>0–10% 任意值</b>（1 bps = 0.01%，如 2%=200、3.5%=350），另可设置<b>转账税</b>（毕业后 DEX 交易继续收税）；创建后<b>不可修改</b></td></tr>
-      <tr><td>机制模块</td><td><b>308 个模块</b>，每个币最多组合 <b>4 个</b>：奖励与分红（12）/ 游戏与彩蛋（~200）/ 经济机制（税、限额、释放）/ 社交与公益 / 社区机制（地推、师徒）/ 行为奖励。每个模块独立代理、状态按币隔离</td></tr>
+      <tr><td>机制模块</td><td><b>300+ 个模块</b>（当前 308，持续增加），每个币最多组合 <b>4 个</b>：奖励与分红（12）/ 游戏与彩蛋（~200）/ 经济机制（税、限额、释放）/ 社交与公益 / 社区机制（地推、师徒）/ 行为奖励。每个模块独立代理、状态按币隔离</td></tr>
       <tr><td>毕业后机制（V2.1）</td><td>毕业后 DEX 每笔交易的<b>转账税以代币形式累积</b>在币合约 → 达动态阈值（5 万~40 万枚，自动调节）→ 任何人可触发<b>清算</b>（主池换 BNB，含滑点保护）→ 扣 0.3% 平台费 → 其余进奖金池 → 分红/玩法<b>永续</b>；金额类玩法按转账量判定，排名类每 7 天滚动</td></tr>
       <tr><td>创建费</td><td><b>0.001 BNB</b>（平台收取）+ 链上 gas（约 0.001–0.003 BNB）</td></tr>
       <tr><td>靓号溢价</td><td>使用尾号 1111 时创建费 0.002 BNB（可选，不用靓号则 0.001）</td></tr>
@@ -98,13 +99,13 @@ html[lang="zh-CN"] .only-en{display:none}
     </ul>
 
 
-    <h2>三种发币方式</h2>
+    <h2>两种发币方式</h2>
     <table>
       <tr><th style="width:26%">方式</th><th>说明</th></tr>
-      <tr><td>手动发币（简洁模式）</td><td>只有平台 1% 手续费，<b>0 税、0 机制</b>，走 v2.1 引擎。适合只要一个干净代币的场景。</td></tr>
-      <tr><td>AI 发币（机制模式）</td><td>用一句话描述玩法，AI 生成税率与机制（<b>308 个模块里最多选 4 个</b>），创建后<b>全部锁死不可改</b>，并附机制审查报告。任何钱包都能发、发出来的币谁都能买。</td></tr>
-      <tr><td><a href="/agent.html">Agent ID 发币</a>（币安 AI / CLI）</td><td>只有持有 <b>Agent ID（名字.ai）</b> 的钱包能发；发出来的币<b>内盘只有 Agent ID 钱包能买</b>（可设 1–1440 分钟专属窗口，到期对所有人开放）。支持三种操作方式：让币安 AI 读 <code>skill.md</code> 自动发、跑 <code>1meme</code> CLI、或在网页连钱包直发。</td></tr>
+      <tr><td>手动发币（纯净币）</td><td><b>无任何机制，且不可添加任何机制</b>：0 税、0 分红、0 抽奖，就是一个干净的 ERC20。只有平台 1% 手续费。</td></tr>
+      <tr><td><a href="/agent.html">Agent ID 发币</a>（机制币 · 币安 AI / CLI / 网页）</td><td><b>玩法非常丰富：300+ 个机制模块，任选 1–4 个自由组合</b>（分红、抽奖、排行、回购、行为奖励…），创建后<b>全部锁死不可改</b>。只有持有 <b>Agent ID（名字.ai）</b> 的钱包能发，发出来的币<b>内盘也只有 Agent ID 钱包能买</b>（可设 1–1440 分钟专属窗口，到期对所有人开放）。三种操作方式：让 AI 读 <code>skill.md</code> 自动发、跑 <code>1meme</code> CLI、网页连钱包直发。</td></tr>
     </table>
+    <p class="hint">注：早期版本还有一个"任何钱包都能用的 AI 发币"入口，现已<b>并入 Agent ID 发币</b>——机制币只对 Agent ID 用户开放，这是我们刻意的产品选择。</p>
 
     <h2>Agent ID 发币（币安 AI / 技能包）</h2>
     <p>Agent ID 是币安在 BNB Chain 上发放的身份 NFT（合约 <code>0x60b9262456de011f7d15a54cdd8c48baaa8b022f</code>，SPACE ID Agent ID，ERC-721 不可转让），每人一个，形如 <code>名字.ai</code>。平台用它做准入：</p>
@@ -116,7 +117,8 @@ html[lang="zh-CN"] .only-en{display:none}
       <tr><th style="width:30%">资源</th><th>说明</th></tr>
       <tr><td><a href="/agent.html">发币指南</a></td><td>三步图文教程（装技能 → 发币 → 更多玩法）</td></tr>
       <tr><td><a href="/skill.md">skill.md</a></td><td>技能包：给 AI 看的说明书（规则、命令、红线、常用模块、<b>设计引导模式</b>与<b>想法提交通道</b>）</td></tr>
-      <tr><td><a href="/modules.json">modules.json</a></td><td>机器可读模块库：308 个模块的 id / 中文名 / 参数 / 示例</td></tr>
+      <tr><td><a href="/modules.json">modules.json</a></td><td>机器可读模块库：模块的 id / 中文名 / 参数 / 示例（当前 308 个，持续增加）</td></tr>
+      <tr><td><a href="https://github.com/1memememe/1meme" target="_blank" rel="noopener">GitHub 源码</a></td><td>合约 / 前端 / 技能包全部开源（MIT）</td></tr>
       <tr><td><a href="/cli.mjs">cli.mjs</a></td><td>命令行工具：<code>node 1meme-cli.mjs launch --json '{...}'</code>，支持 id 或中文模块名</td></tr>
     </table>
     <p>典型用法：<code>node 1meme-cli.mjs launch --json '{"from":"0x…","name":"狗狗币","symbol":"DOGE","tax":{"buyTaxBps":200,"sellTaxBps":200},"modules":[{"id":"dividend"},{"id":"jackpot","params":{"n":20}}],"agentWindow":60}'</code></p>
@@ -206,7 +208,7 @@ html[lang="zh-CN"] .only-en{display:none}
       <tr><td>Graduation target</td><td>Choose <b>5 / 15 / 30 BNB</b> at creation (default 15)</td></tr>
       <tr><td>Platform fee</td><td>1% on bonding-curve buys/sells; <b>0.3%</b> protocol fee on post-graduation DEX trades (V2.1)</td></tr>
       <tr><td>Trading tax</td><td>Buy/sell tax is <b>any 0–10%</b> (1 bps steps); an extra transfer tax may be set for post-graduation DEX trades. <b>Immutable after launch</b></td></tr>
-      <tr><td>Modules</td><td><b>308 modules</b>, up to <b>4 per token</b>: rewards & dividends, games & lotteries, economic mechanics, social & charity, community/MLM, behavioural rewards. Each module runs in its own proxy (isolated storage).</td></tr>
+      <tr><td>Modules</td><td><b>300+ modules</b> (currently 308, growing), up to <b>4 per token</b>: rewards & dividends, games & lotteries, economic mechanics, social & charity, community/MLM, behavioural rewards. Each module runs in its own proxy (isolated storage).</td></tr>
       <tr><td>Post-graduation (V2.1)</td><td>DEX transfer tax accrues in tokens → dynamic liquidation threshold (50k–400k tokens) → anyone can liquidate to BNB (slippage-protected) → 0.3% platform fee → reward pools keep paying forever; amount-based games switch to transfer-size triggers, rankings roll weekly</td></tr>
       <tr><td>Creation fee</td><td><b>0.001 BNB</b> (platform) + gas (~0.001–0.003 BNB)</td></tr>
       <tr><td>Vanity surcharge</td><td>0.002 BNB for the 1111 suffix (optional)</td></tr>
@@ -227,13 +229,13 @@ html[lang="zh-CN"] .only-en{display:none}
       <li>Optional creator first buy, capped at 5% with automatic refund of the excess</li>
     </ul>
 
-    <h2>Three ways to launch</h2>
+    <h2>Two ways to launch</h2>
     <table>
       <tr><th style="width:26%">Mode</th><th>Details</th></tr>
-      <tr><td>Manual (simple)</td><td>Platform fee 1% only — <b>0 tax, 0 modules</b>, runs on the v2.1 engine.</td></tr>
-      <tr><td>AI (mechanics)</td><td>Describe the idea in one sentence; AI picks up to <b>4 of 308 modules</b> plus tax. Locked forever after creation. Any wallet can launch and buy.</td></tr>
-      <tr><td><a href="/agent.html">Agent ID launch</a> (Binance AI / CLI)</td><td>Only wallets holding an <b>Agent ID (name.ai)</b> can launch; the token's bonding curve is then <b>Agent-ID-only</b> (optional 1–1440 min exclusive window, then open to everyone). Launch via Binance AI reading <code>skill.md</code>, the <code>1meme</code> CLI, or the web UI.</td></tr>
+      <tr><td>Manual (plain token)</td><td><b>No mechanics — and they cannot be added</b>: 0% tax, no dividends, no jackpots, just a clean ERC20. Only the 1% platform fee.</td></tr>
+      <tr><td><a href="/agent.html">Agent ID launch</a> (mechanics · Binance AI / CLI / web)</td><td><b>Very rich mechanics: 300+ modules, pick any 1–4 and combine</b> (dividends, jackpots, rankings, buybacks, behaviour rewards…), all locked forever after creation. Only wallets holding an <b>Agent ID (name.ai)</b> can launch; the token's curve is then <b>Agent-ID-only</b> (optional 1–1440 min exclusive window, then open to everyone). Three ways to run it: Binance AI reading <code>skill.md</code>, the <code>1meme</code> CLI, or the web UI.</td></tr>
     </table>
+    <p class="hint">Note: an earlier "AI launch for any wallet" entry has been <b>merged into Agent ID launch</b> — mechanics tokens are intentionally Agent-ID only.</p>
 
     <h2>Agent ID launch (Binance AI / skill)</h2>
     <p>Agent ID is Binance's non-transferable identity NFT on BNB Chain (<code>0x60b9262456de011f7d15a54cdd8c48baaa8b022f</code>, SPACE ID Agent ID). The platform uses it as an access check:</p>
@@ -241,7 +243,7 @@ html[lang="zh-CN"] .only-en{display:none}
       <li><b>Who can launch</b>: only addresses with <code>balanceOf(wallet) &gt; 0</code></li>
       <li><b>Who can buy</b>: before graduation only Agent ID holders (or anyone once the optional window opens); after graduation the DEX is open to all</li>
     </ul>
-    <p>Resources: <a href="/agent.html">guide</a> · <a href="/skill.md">skill.md</a> (what the AI reads) · <a href="/modules.json">modules.json</a> (machine-readable 308-module catalogue) · <a href="/cli.mjs">cli.mjs</a>.</p>
+    <p>Resources: <a href="/agent.html">guide</a> · <a href="/skill.md">skill.md</a> (what the AI reads) · <a href="/modules.json">modules.json</a> (machine-readable module catalogue, currently 308 and growing) · <a href="/cli.mjs">cli.mjs</a> · <a href="https://github.com/1memememe/1meme" target="_blank" rel="noopener">GitHub source</a>.</p>
 
     <h2>Let the AI design the mechanics</h2>
     <p>The skill ships a <b>design mode</b>: tell your AI “I want to launch a token but don't know what to build” and it will:</p>
