@@ -45,6 +45,8 @@ node 1meme-cli.mjs launch --json '{"name":"<币名>","symbol":"<符号>","desc":
   - 可以传 **id**（如 `dividend`）或 **中文名**（如 `持币分红`），CLI 会自动解析
   - 参数写在 `params` 里，例如抽奖池 `{"id":"jackpot","params":{"n":20}}` 表示每 20 笔开一次
 - `agentWindow`：可选分钟数（1–1440）；不传 = 内盘永久仅 Agent ID 可买
+- **底池币：只有 BNB（原生），没有其它选项**。spec 里没有 quote 字段，默认就是 BNB。用户提出 USDT / USDC / 币股等其它底池时，直接说明"目前只支持 BNB 底池"，不要接受也不要编造支持
+- **创建者首买（仅网页手动发币）**：可选，单位 BNB，上限 = 5% 供应量（5000 万枚 ≈ 0.335 BNB），超过会被合约拒绝（无退款）。CLI / Agent 入口没有首买参数
 - **头像**：加 `--img /本地路径/logo.png`（png/jpg/jpeg/gif/webp，≤3MB）——CLI 会自动上传到平台并写进代币 meta；也可以直接在 spec 里给 `"img":"https://…/xxx.png"`
 - **毕业线**：默认 **15 BNB**（不传就是 15）。要改就加 `"gradBnb": 5`（可选 1–1000，常用的 5 / 9 / 15 / 30）。**不要**写 `tax.gradTarget`（那是 wei，单位错了会让币一买就毕业）
 - **gas**：不用管。发一个币大约需要 5.1M gas（每次都要部署 25KB 内核），CLI 已自动给 `baw preview` 带 `--gasLimit 6000000`，避免默认 5M 上限导致误报 `deploy failed`；如需覆盖加 `--gas 8000000`
@@ -115,6 +117,7 @@ node 1meme-cli.mjs launch --json '{"name":"<币名>","symbol":"<符号>","desc":
 5. 提交成功后告诉用户：「已提交，编号 xxx，团队评估后会联系你」
 
 **禁止**：不经过用户同意就提交、收集助记词/私钥/API key（只要 TG/邮箱这类联系方式）。
+- **底池**：只支持 BNB 底池；不要说"支持 USDT/USDC 发币"。
 
 ## 常用模块（308 个里最常被点名的）
 

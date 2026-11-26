@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Docs · 1meme.meme</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
-<link rel="stylesheet" href="style.css?v=375"/>
+<link rel="stylesheet" href="style.css?v=379"/>
 <style>
 .doc{max-width:820px;padding:10px 0 60px}
 .doc h1{font-size:34px;letter-spacing:-1px;margin:10px 0 6px}
@@ -73,6 +73,7 @@ html[lang="zh-CN"] .only-en{display:none}
       <tr><th style="width:38%">项目</th><th>数值</th></tr>
       <tr><td>代币总量</td><td>1,000,000,000（10 亿）</td></tr>
       <tr><td>曲线售卖量</td><td>800,000,000（8 亿）</td></tr>
+      <tr><td>底池币</td><td><b>仅 BNB（原生）</b>。USDT / USDC / 币股暂不支持；未来新增底池会按 BNB 等值换算（内核 v2.3）</td></tr>
       <tr><td>虚拟底池</td><td>5 BNB</td></tr>
       <tr><td>毕业线</td><td>创建时可选 <b>5 / 15 / 30 BNB</b>，默认 15 BNB</td></tr>
       <tr><td>平台手续费</td><td>内盘买卖各 <b>1%</b>（归平台，税之外另收）；毕业后 DEX 交易按 <b>0.3%</b> 协议费（V2.1 蝴蝶模式）</td></tr>
@@ -81,7 +82,7 @@ html[lang="zh-CN"] .only-en{display:none}
       <tr><td>毕业后机制（V2.1）</td><td>毕业后 DEX 每笔交易的<b>转账税以代币形式累积</b>在币合约 → 达动态阈值（5 万~40 万枚，自动调节）→ 任何人可触发<b>清算</b>（主池换 BNB，含滑点保护）→ 扣 0.3% 平台费 → 其余进奖金池 → 分红/玩法<b>永续</b>；金额类玩法按转账量判定，排名类每 7 天滚动</td></tr>
       <tr><td>创建费</td><td><b>0.001 BNB</b>（平台收取）+ 链上 gas（约 0.001–0.003 BNB）</td></tr>
       <tr><td>靓号溢价</td><td>使用尾号 1111 时创建费 0.002 BNB（可选，不用靓号则 0.001）</td></tr>
-      <tr><td>创建者首买上限</td><td>总量的 5%（5000 万枚），超出自动截断并退款</td></tr>
+      <tr><td>创建者首买上限</td><td>可选，单位 <b>BNB</b>：最多买到总量的 5%（5000 万枚 ≈ <b>0.335 BNB</b>，按曲线折算）；超过会被合约直接拒绝（不会自动退款）</td></tr>
       <tr><td>毕业处理</td><td>PancakeSwap 建池，LP 转至 <code>0x000000000000000000000000000000000000dEaD</code></td></tr>
     </table>
 
@@ -95,7 +96,7 @@ html[lang="zh-CN"] .only-en{display:none}
     <ul>
       <li>填写名称、符号、描述、社交链接，可选上传图片</li>
       <li>每个代币的地址尾号固定为 <code>1111</code>（CREATE2 生成，无需用户操作）</li>
-      <li>创建时可选首买，最多 5%，超出部分自动退款</li>
+      <li>创建时可选首买（BNB）：最多买 5%（5000 万枚 ≈ 0.335 BNB），超出会被拒绝</li>
     </ul>
 
 
@@ -204,6 +205,7 @@ html[lang="zh-CN"] .only-en{display:none}
       <tr><th style="width:38%">Item</th><th>Value</th></tr>
       <tr><td>Total supply</td><td>1,000,000,000</td></tr>
       <tr><td>Curve supply</td><td>800,000,000</td></tr>
+      <tr><td>Quote token</td><td><b>BNB only (native)</b>. USDT / USDC / tokenized stocks are not supported yet; future pools will use BNB-equivalent pricing (kernel v2.3).</td></tr>
       <tr><td>Virtual reserve</td><td>5 BNB</td></tr>
       <tr><td>Graduation target</td><td>Choose <b>5 / 15 / 30 BNB</b> at creation (default 15)</td></tr>
       <tr><td>Platform fee</td><td>1% on bonding-curve buys/sells; <b>0.3%</b> protocol fee on post-graduation DEX trades (V2.1)</td></tr>
@@ -212,7 +214,7 @@ html[lang="zh-CN"] .only-en{display:none}
       <tr><td>Post-graduation (V2.1)</td><td>DEX transfer tax accrues in tokens → dynamic liquidation threshold (50k–400k tokens) → anyone can liquidate to BNB (slippage-protected) → 0.3% platform fee → reward pools keep paying forever; amount-based games switch to transfer-size triggers, rankings roll weekly</td></tr>
       <tr><td>Creation fee</td><td><b>0.001 BNB</b> (platform) + gas (~0.001–0.003 BNB)</td></tr>
       <tr><td>Vanity surcharge</td><td>0.002 BNB for the 1111 suffix (optional)</td></tr>
-      <tr><td>Creator first buy cap</td><td>5% of supply; excess is refunded automatically</td></tr>
+      <tr><td>Creator first buy cap</td><td>Optional, in <b>BNB</b>: up to 5% of supply (50M tokens ≈ <b>0.335 BNB</b>). Exceeding it is rejected by the contract (no automatic refund).</td></tr>
       <tr><td>Graduation</td><td>PancakeSwap pool created, LP sent to <code>0x000000000000000000000000000000000000dEaD</code></td></tr>
     </table>
 
@@ -226,7 +228,7 @@ html[lang="zh-CN"] .only-en{display:none}
     <ul>
       <li>Provide name, symbol, description and social links; optionally upload a logo</li>
       <li>Every token address ends in <code>1111</code> (generated via CREATE2, no action needed)</li>
-      <li>Optional creator first buy, capped at 5% with automatic refund of the excess</li>
+      <li>Optional creator first buy (BNB): up to 5% (50M tokens ≈ 0.335 BNB); excess is rejected</li>
     </ul>
 
     <h2>Two ways to launch</h2>

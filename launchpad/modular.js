@@ -337,6 +337,19 @@ window.deployV19Token = async function (opts) {
     if (arr && arr[0]) token = arr[0];
   } catch {}
   if (!token) throw new Error("已上链但取不到地址，请到 BscScan 查看");
+
+  // 创建者首买：部署者 = creator，直接调 creatorBuy（内核限 5% 上限，超出 revert）
+  const firstBuy = (typeof opts.firstBuyWei === "bigint" ? opts.firstBuyWei : (opts.firstBuyWei ? E.parseEther(String(opts.firstBuyWei)) : 0n)) || 0n;
+  if (firstBuy > 0n) {
+    say("创建者首买…");
+    try {
+      const t = new E.Contract(token, ["function creatorBuy(uint256) payable returns (uint256)"], signer);
+      const b = await t.creatorBuy(0, { value: firstBuy });
+      await b.wait();
+    } catch (e) {
+      console.warn("[1meme] 创建者首买失败（币已创建成功）：", e && (e.shortMessage || e.message));
+    }
+  }
   return token;
 };
 

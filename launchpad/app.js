@@ -88,28 +88,16 @@ const LIST_FIELDS = [
 ];
 
 // 底池币分类（对齐 four.meme 的分类思路：主流 / 生态 / 自定义）
+// 底池币目录：目前只有原生 BNB。
+// 将来要加新底池（USDT/USDC/币股…）：往 QUOTES 加一条即可 —— 但必须先完成内核 v2.3
+// （把 VIRTUAL_QUOTE 常量改为构造参数、按 BNB 等值换算），否则非 BNB 底池的起步估值会严重失真。
 const QUOTE_CATS = [
-  { id: "main",  name: "主流币", nameEn: "Major" },
-  { id: "stock", name: "币股", nameEn: "Stocks" },
+  { id: "main",  name: "底池币", nameEn: "Quote token" },
 ];
 const QUOTES = [
   { sym: "BNB",  addr: "0x0000000000000000000000000000000000000000", native: true, cat: "main", hot: true },
-  { sym: "USDT", addr: "0x55d398326f99059fF775485246999027B3197955", cat: "main", hot: true },
-  { sym: "USDC", addr: "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d", cat: "main", hot: true },
-
-  // 币股（代币化股票 / ETF）
-  { sym: "NVDAB",  addr: "0x02fca66c1d1afb4e2a7884261eb00f63598a7436", cat: "stock", name: "NVIDIA" },
-  { sym: "AAPLB",  addr: "0x431a3bee82e2ca41e49895cbece5bb0f76a89b7a", cat: "stock", name: "Apple" },
-  { sym: "GOOGLB", addr: "0x3f53de71c126bdabae20f9cd64848d317f6c3238", cat: "stock", name: "Alphabet" },
-  { sym: "QQQB",   addr: "0x205812cdbed920aff76c6580abd681a46d11efc7", cat: "stock", name: "Invesco QQQ" },
-  { sym: "SPCXB",  addr: "0xbe9d156892e55e7154bcd3cb0fea677f9d3103e1", cat: "stock", name: "SpaceX" },
-  { sym: "FXIon",  addr: "0x9b8e987e6fec8cf1380c4dca7071e2c7853aeea1", cat: "stock", name: "China Large-Cap ETF" },
-  { sym: "EWYB",   addr: "0xbe82f76637dba2c114c41df856c2c51e522e2cb8", cat: "stock", name: "Korea ETF" },
-  { sym: "wTTWOx", addr: "0xc30a91a854cfff001656cea8f76005009bf62546", cat: "stock", name: "Take-Two" },
-  { sym: "wTCENTx",addr: "0x41333df9e7639188bbfca5522dc4844398af9f9e", cat: "stock", name: "Tencent" },
-  { sym: "BNCB",   addr: "0x4902c5ebc598265ed2212b559b042de8a5eeec3f", cat: "stock", name: "CEA Industries" },
-
 ];
+
 const SALE = 800000000;
 const SALE_E18 = 800_000_000n * 10n ** 18n, VQ_E18 = 5n * 10n ** 18n;
 const BPS = 10000n, FEE_BPS = 100n;
@@ -1983,6 +1971,19 @@ async function mineSalt(argsArr, onTick){
 }
 
 /// 手动发币（简洁模式）：强制 0 税、0 机制，走 v2.1 引擎
+// 创建者首买上限：内核硬约束 5%（CREATOR_CAP = 5000 万枚）。
+// 曲线：out = y*net/(x+net)，x=5e18（虚拟底池）、y=8e26（售卖量）→ 买满 5% 需要的 net ≈ 3.333e17
+// 再按平台费 1% + 买入税换算成"应付数量"，留 0.5% 余量。
+function maxCreatorBuyWei(taxBps) {
+  const X = 5n * 10n ** 18n;
+  const Y = 800000000n * 10n ** 18n;
+  const CAP = 50000000n * 10n ** 18n;
+  const net = (CAP * X) / (Y - CAP);                    // 3.3333e17
+  const feeBps = 100n, tb = BigInt(Math.max(0, Math.min(1000, Number(taxBps) || 0)));
+  const gross = (net * 10000n) / (10000n - feeBps - tb);
+  return (gross * 995n) / 1000n;                        // 留 0.5% 余量，避免边界 revert
+}
+
 async function createManualV2(){
   const hint = $("createHint") || $("createHint2");
   try {
@@ -1993,12 +1994,30 @@ async function createManualV2(){
     let cid = logoCID;
     if (!cid && window.__logoFile) { hint.textContent = "上传图片中…"; cid = await uploadLogo(window.__logoFile); logoCID = cid; }
     const imgUrl = !cid ? "" : (/^https?:\/\//.test(cid) ? cid : (cid.startsWith("/") ? cid : "https://ipfs.io/ipfs/" + cid));
-    const meta = JSON.stringify({ img: imgUrl, desc: ($("fDesc").value || "").trim(), x: "", tg: "", web: "" });
+    const x = ($("fX").value || "").trim(), tg = ($("fTg").value || "").trim(), web = ($("fWeb").value || "").trim();
+    const meta = JSON.stringify({ img: imgUrl, desc: ($("fDesc").value || "").trim(), x, tg, web });
+
+    // 创建者首买（可选）：单位 BNB；内核硬上限 = 5% 供应量（约 0.335 BNB）
+    const buyStr = ($("fBuy").value || "").trim();
+    let firstBuyWei = 0n;
+    if (buyStr) {
+      try { firstBuyWei = eth.parseEther(buyStr); } catch { hint.textContent = "创建者首买数量格式不对"; $("createBtn").disabled = false; return; }
+      const maxBuy = maxCreatorBuyWei(0);
+      const hintEl = $("fBuyHint");
+      if (hintEl) hintEl.textContent = "单位 = BNB，不是币的数量。上限约 " + eth.formatEther(maxBuy).slice(0, 6) + "（买满 5% = 5000 万枚），超过会被合约拒绝";
+      if (firstBuyWei > maxBuy) {
+        hint.textContent = "创建者首买超上限：最多约 " + eth.formatEther(maxBuy).slice(0, 6) + " BNB（= 5% 供应量），请调小";
+        $("createBtn").disabled = false;
+        return;
+      }
+    }
+
     const grad = Number((document.getElementById("mGrad") || {}).value || 15);
     $("createBtn").disabled = true;
     const token = await window.deployV19Token({
       name, symbol, meta,
       modules: [],
+      firstBuyWei,
       P: { buyTaxBps: 0, sellTaxBps: 0, transferTaxBps: 0, moduleBps: 0, gradTarget: eth.parseEther(String(grad)),
            recips: [account || ZERO], shares: [10000] },
       onStatus: (t) => { hint.textContent = t; },
@@ -2125,6 +2144,14 @@ async function createToken(opts){
     }
 
     const buyWei = buy ? eth.parseEther(buy) : 0n;
+    {
+      const maxBuy = maxCreatorBuyWei(0);
+      const hintEl = $("fBuyHint");
+      if (hintEl) hintEl.textContent = "单位 = BNB 数量，不是币的数量。上限约 " + eth.formatEther(maxBuy).slice(0, 6) + "（买满 5% = 5000 万枚），超过会被合约拒绝";
+      if (buyWei > maxBuy) {
+        return (hint.textContent = "创建者首买超上限：最多约 " + eth.formatEther(maxBuy).slice(0, 6) + "（= 5% 供应量），请调小（超出部分不会自动退款，整笔交易会失败）", (btn.disabled = false));
+      }
+    }
 
     // 税收参数校验
     // 税收去向：模块 + 收款地址合计 = 100%
